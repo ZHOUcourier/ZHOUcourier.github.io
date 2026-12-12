@@ -1,0 +1,23 @@
+# Victor's blog
+
+> a site to share moments and soughts~
+
+This is the llms.txt file for Victor's blog. It provides a machine-readable directory of published articles and core pages for Large Language Models.
+
+## Core Pages
+- [Home](https://zhoucourier.github.io/): Main blog entrance and latest post stream.
+- [About](https://zhoucourier.github.io/about/): Author profile, technical stack, and background.
+- [Archive](https://zhoucourier.github.io/archive/): Chronological index of all published writings.
+
+## Articles
+- [Jupyter Notebook & Jupyter Lab 全方位配置使用指南](https://zhoucourier.github.io/posts/jupyter-notebook--jupyter-lab-全方位配置使用指南/)
+- [Python虚拟环境配置与使用教程deepseek](https://zhoucourier.github.io/posts/python虚拟环境配置与使用教程/)
+- [TeX Live+VSCode的本地LaTeX配置](https://zhoucourier.github.io/posts/关于latex/)
+- [notes_The Python Book_20240418](https://zhoucourier.github.io/posts/notes_the-python-book_20240418/)
+- [关于LaTeX尾注](https://zhoucourier.github.io/posts/尾注/)
+- [encoding](https://zhoucourier.github.io/posts/encoding/)
+- [Hello World](https://zhoucourier.github.io/posts/hello-world/)
+- [Mac 安装Node.js 20 后`node -v` 和 `npm -v`找不到的解决方案](https://zhoucourier.github.io/posts/nodejs-installation/)
+
+## Full Text Dump
+- [Full Text Archive](https://zhoucourier.github.io/llms-full.txt): Complete, concatenated Markdown content of all public articles for full-context ingestion.

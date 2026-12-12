@@ -1,0 +1,3356 @@
+# Victor's blog - Full Content Archive
+
+> Generated on 2026-12-12. Contains full text of all public articles for LLM ingestion.
+
+---
+
+## Jupyter Notebook & Jupyter Lab 全方位配置使用指南
+
+- **URL**: https://zhoucourier.github.io/posts/jupyter-notebook--jupyter-lab-全方位配置使用指南/
+- **Published**: 2025-02-04
+
+# Jupyter Notebook & Jupyter Lab 全方位配置使用指南
+
+---
+
+## 一、环境准备与核心安装
+
+### 1.1 Anaconda 集成环境（推荐首选）
+#### 1.1.1 Anaconda 安装全流程
+- **Windows**：
+  
+  1. 访问 [Anaconda 官网](https://www.anaconda.com/products/distribution) 下载 `.exe` 安装包  
+  2. 双击安装时务必勾选 **"Add Anaconda3 to my PATH environment variable"**（环境变量自动配置）  
+  3. 安装完成后验证：
+```bash
+     conda --version
+     jupyter --version
+     ```
+     ![Anaconda安装界面截图](https://docs.anaconda.com/_images/win-install-options.png)
+  
+- **macOS/Linux**：
+  
+```bash
+  # 下载安装脚本
+  wget https://repo.anaconda.com/archive/Anaconda3-2023.03-Linux-x86_64.sh
+  # 运行安装（全程回车+输入yes）
+  bash Anaconda3-2023.03-Linux-x86_64.sh
+  # 激活环境
+  source ~/.bashrc
+  ```
+
+#### 1.1.2 Anaconda Navigator 图形化启动
+- 打开应用列表中的 **Anaconda Navigator**  
+- 点击 **Jupyter Notebook/Lab** 的 "Launch" 按钮  
+  ![Navigator界面](https://docs.anaconda.com/_images/nav-launch-jupyterlab.png)
+
+### 1.2 独立安装 Jupyter（非Anaconda用户）
+```bash
+# 创建专用环境（避免污染base环境）
+conda create -n jupyter_env python=3.9
+conda activate jupyter_env
+# 核心组件安装
+conda install -c conda-forge jupyterlab notebook
+# 验证安装
+jupyter lab --version  # 应显示 3.x 以上版本
+```
+
+---
+
+## 二、Jupyter 核心配置详解
+
+### 2.1 配置文件深度定制
+生成配置文件并修改：
+```bash
+jupyter notebook --generate-config
+jupyter lab --generate-config
+```
+
+编辑 `~/.jupyter/jupyter_notebook_config.py`：
+```python
+# 安全增强配置
+c.NotebookApp.password = 'sha1:your_hashed_password'  # 通过jupyter notebook password生成
+c.NotebookApp.certfile = '/path/to/your/cert.pem'     # HTTPS加密
+c.NotebookApp.keyfile = '/path/to/your/key.pem'
+
+# 工作目录设置
+c.NotebookApp.notebook_dir = '/projects'  # 默认工作路径
+
+# 高级设置
+c.ContentsManager.allow_hidden = True     # 显示隐藏文件
+c.FileContentsManager.delete_to_trash = False  # 彻底删除文件
+```
+
+### 2.2 多环境内核管理
+#### 2.2.1 将Conda环境添加为Jupyter内核
+```bash
+conda create -n data_science python=3.8 pandas numpy  # 创建新环境
+conda activate data_science
+conda install ipykernel  # 必须安装的核心组件
+python -m ipykernel install --user --name data_science --display-name "Python 3.8 (Data Science)"
+```
+
+#### 2.2.2 内核管理命令大全
+| 操作           | 命令                                                         |
+| -------------- | ------------------------------------------------------------ |
+| 查看所有内核   | `jupyter kernelspec list`                                    |
+| 删除指定内核   | `jupyter kernelspec remove kernel_name`                      |
+| 更新内核显示名 | 修改 `/usr/local/share/jupyter/kernels/kernel_name/kernel.json` |
+
+![内核选择界面](https://miro.medium.com/max/1400/1*Hh8WTW3aKv9t3_3vG5J9XQ.png)
+
+---
+
+## 三、Jupyter 高级使用技巧
+
+### 3.1 单元格多输出展示
+#### 方法一：交互式Shell模式
+```python
+from IPython.core.interactiveshell import InteractiveShell
+InteractiveShell.ast_node_interactivity = "all"  # 自动显示所有表达式结果
+
+x = 10
+y = 20
+x + y  # 自动显示
+y / x  # 自动显示
+```
+
+#### 方法二：显式Display调用
+```python
+from IPython.display import display
+
+display("第一次输出")
+print("第二次输出")
+display(plt.plot([1,2,3]))  # 显示图表
+```
+
+### 3.2 效率提升技巧
+#### 3.2.1 魔法命令大全
+```python
+%load_ext autoreload    # 自动重载模块
+%autoreload 2           # 每次执行都重载
+
+%%time
+# 计算代码块执行时间
+import time
+time.sleep(2)
+
+%debug  # 进入调试器（在报错后立即使用）
+```
+
+#### 3.2.2 文件操作快捷方式
+```python
+!ls -l  # 直接执行Shell命令
+files = !ls *.ipynb  # 捕获命令输出到变量
+```
+
+---
+
+## 四、Jupyter Lab 深度扩展
+
+### 4.1 必装扩展推荐
+| 扩展名称          | 功能         | 安装命令                                         |
+| ----------------- | ------------ | ------------------------------------------------ |
+| jupyterlab-lsp    | 智能代码补全 | `conda install -c conda-forge jupyterlab-lsp`    |
+| jupyterlab-git    | 版本控制集成 | `conda install -c conda-forge jupyterlab-git`    |
+| jupyterlab-drawio | 流程图绘制   | `conda install -c conda-forge jupyterlab-drawio` |
+| jupyterlab-toc    | 目录生成器   | `conda install -c conda-forge jupyterlab-toc`    |
+
+### 4.2 扩展管理全流程
+1. 安装Node.js（扩展运行依赖）：
+```bash
+   conda install -c conda-forge nodejs
+   ```
+2. 通过界面管理：
+   - 打开左侧扩展面板（拼图图标）
+   - 搜索 → 安装 → 启用  
+   ![扩展管理界面](https://jupyterlab.readthedocs.io/en/stable/_images/extensions.png)
+
+3. 命令行维护：
+   ```bash
+   jupyter labextension list          # 查看已安装扩展
+   jupyter labextension update --all  # 批量更新
+   jupyter lab clean                  # 清理无效扩展
+   ```
+
+---
+
+## 五、实战问题解决方案
+
+### 5.1 常见报错处理
+#### 问题：启动时提示 "Port 8888 is already in use"
+```bash
+# 查找占用进程
+lsof -i :8888
+# 终止进程
+kill -9 PID
+# 或指定新端口
+jupyter lab --port 8889
+```
+
+#### 问题：扩展安装后不显示
+```bash
+# 重建前端
+jupyter lab build
+# 检查兼容性
+jupyter labextension check
+```
+
+### 5.2 性能优化方案
+```python
+# 在Notebook开头添加：
+import numpy as np
+from numba import jit
+
+@jit(nopython=True)
+def fast_math(x):
+    return x * np.sin(x) ** 2
+
+%config Completer.use_jedi = False  # 禁用Jedi提升补全速度
+```
+
+---
+
+## 六、学习资源推荐
+
+### 6.1 官方文档
+- [JupyterLab 官方文档](https://jupyterlab.readthedocs.io/en/stable/)
+- [IPython 魔法命令大全](https://ipython.readthedocs.io/en/stable/interactive/magics.html)
+
+### 6.2 视频教程
+- [JupyterLab 完整工作流](https://www.youtube.com/watch?v=7wfPqAyYADY)
+- [数据科学实战案例](https://www.datacamp.com/tutorial/jupyter-notebook-tutorial)
+
+---
+
+## 附录：快速参考表
+
+| 操作场景       | 快捷键                  |
+| -------------- | ----------------------- |
+| 新建Notebook   | Ctrl/Cmd + N            |
+| 切换单元格模式 | M → Markdown / Y → Code |
+| 合并单元格     | Shift + M               |
+| 搜索命令       | Ctrl/Cmd + Shift + C    |
+| 查看函数文档   | Shift + Tab             |
+| 分屏显示       | : 拖动标签页到编辑区域  |
+
+![Jupyter Lab界面标注图](https://jupyterlab.readthedocs.io/en/stable/_images/interface.png)
+
+---
+
+通过本指南，您将能够：
+- 🚀 快速搭建企业级Jupyter环境
+- 🔄 灵活管理多版本Python环境
+- 🛠️ 定制个性化开发界面
+- 💡 掌握高效数据分析技巧
+- ⚡ 解决90%以上常见问题
+
+建议将本文档作为日常参考手册，遇到具体问题时使用Ctrl+F快速定位解决方案。下一步可尝试将配置导出为Docker镜像，实现环境的一键部署。
+
+---
+
+## Python虚拟环境配置与使用教程deepseek
+
+- **URL**: https://zhoucourier.github.io/posts/python虚拟环境配置与使用教程/
+- **Published**: 2025-02-02
+
+# Python虚拟环境配置与使用教程deepseek
+
+---
+
+## 写给零基础新手的开篇指南
+
+**想象这样一个场景**：你在厨房准备两桌宴席，一桌需要川菜麻辣口味，另一桌需要粤菜清淡口味。如果所有调料都混在同一个调料盒里，会发生什么？Python开发中的**虚拟环境**，就是帮你把不同项目的"调料"分开存放的智能工具箱。
+
+---
+
+## 一、为什么需要虚拟环境？(超详细解析)
+
+### 1.1 现实中的血泪教训
+假设你同时开发两个项目：
+- **项目A**：使用Django 2.2开发的老系统
+- **项目B**：使用Django 4.0开发的新项目
+
+如果全局安装Django 4.0，运行项目A时会出现：
+```python
+ImportError: cannot import name 'url' from 'django.urls'
+```
+这就是典型的版本冲突！虚拟环境就像给每个项目单独配的**隔离工作间**，彻底解决这类问题。
+
+### 1.2 四大核心价值
+1. **隔离性**：每个项目拥有独立的Python解释器和依赖库
+2. **可移植性**：通过依赖清单文件轻松复现环境
+3. **安全性**：避免因权限问题误操作系统级包
+4. **整洁性**：保持开发机Python环境干净清爽
+
+### 1.3 什么时候必须用？
+- 同时维护多个Python项目
+- 需要测试不同版本库的兼容性
+- 团队协作开发时统一环境
+- 部署到服务器前进行环境预配置
+
+---
+
+## 二、内置venv环境配置（手把手教学）
+
+### 2.1 创建虚拟环境（含原理图解）
+**操作步骤**：
+```bash
+# Windows系统
+python -m venv my_project_env
+
+# macOS/Linux系统
+python3 -m venv my_project_env
+```
+**关键文件结构**（创建后自动生成）：
+```
+my_project_env/
+├── bin/            # 环境核心组件
+│   ├── python      # 专属Python解释器
+│   └── activate    # 环境激活脚本
+├── lib/            # 第三方库安装目录
+└── include/        # C头文件存放处
+```
+
+### 2.2 激活环境的三种姿势
+**Windows系统**：
+```powershell
+# PowerShell用户
+.\my_project_env\Scripts\Activate.ps1
+
+# 传统CMD用户
+my_project_env\Scripts\activate.bat
+```
+
+**macOS/Linux系统**：
+```bash
+source my_project_env/bin/activate
+```
+**激活成功标志**：命令行提示符前出现环境名称
+```bash
+(my_project_env) user@host:~$ 
+```
+
+### 2.3 包管理的黄金法则
+```bash
+# 安装指定版本包（示例）
+pip install django==3.2.18
+
+# 查看已安装包
+pip list
+
+# 生成依赖清单（重要！）
+pip freeze > requirements.txt
+
+# 根据清单安装依赖（团队协作必备）
+pip install -r requirements.txt
+```
+**注意事项**：
+- 永远不要在激活的环境中使用`sudo pip install`
+- 每次安装新包后及时更新requirements.txt
+- 遇到安装错误时先升级pip：`python -m pip install --upgrade pip`
+
+### 2.4 环境退出与删除
+```bash
+# 退出当前环境
+deactivate
+
+# 删除环境（谨慎操作！）
+# Windows
+rmdir /s /q my_project_env
+
+# macOS/Linux
+rm -rf my_project_env
+```
+
+---
+
+## 三、Conda环境管理（科研开发首选）
+
+### 3.1 Conda vs venv 核心差异
+| 特性           | venv         | Conda           |
+| -------------- | ------------ | --------------- |
+| 管理对象       | 仅Python包   | 任意软件包      |
+| Python版本管理 | 不支持       | 完美支持        |
+| 依赖解析       | 基础级       | 智能级          |
+| 适用场景       | 纯Python项目 | 数据科学/跨语言 |
+
+### 3.2 Conda安装指南
+1. 访问[Miniconda官网](https://docs.conda.io/en/latest/miniconda.html)
+2. 选择对应系统的安装包（推荐Python 3.9版本）
+3. 安装时务必勾选"Add to PATH"
+
+**验证安装成功**：
+```bash
+conda --version
+# 应输出类似：conda 23.3.1
+```
+
+### 3.3 Conda环境全流程操作
+**创建指定Python版本的环境**：
+```bash
+conda create -n data_analysis python=3.9
+```
+**激活环境**：
+```bash
+conda activate data_analysis
+```
+**混合安装方式**：
+```bash
+conda install numpy   # 通过conda安装科学计算包
+pip install requests  # 通过pip安装纯Python包
+```
+**环境克隆与迁移**：
+```bash
+# 克隆环境
+conda create --name new_env --clone old_env
+
+# 导出环境配置
+conda env export > environment.yml
+
+# 根据yml文件创建环境
+conda env create -f environment.yml
+```
+
+---
+
+## 四、避坑指南（新手常见问题）
+
+### 4.1 环境激活失败排查
+**症状**：执行activate后无环境提示  
+**解决方案**：
+1. 检查路径是否正确（大小写敏感！）
+2. Windows系统需以管理员身份运行PowerShell
+3. 执行策略问题处理：
+```powershell
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+### 4.2 环境位置选择原则
+- **方案一**：全局统一存放（推荐）  
+  `~/venvs/project_name_env`  
+  优点：便于管理，不与项目文件混在一起
+- **方案二**：项目内嵌存放  
+  `project_root/.venv`  
+  优点：与项目绑定紧密，需添加`.gitignore`
+
+### 4.3 环境损坏修复技巧
+**venv环境**：直接删除重建最快  
+**Conda环境**：
+```bash
+conda clean --all      # 清理缓存
+conda update --all     # 更新所有包
+conda install --revision 0  # 回滚到初始状态
+```
+
+---
+
+## 五、高手进阶路线
+
+### 5.1 虚拟环境优化技巧
+**加速pip安装**：
+```bash
+# 使用清华镜像源
+pip install -i https://pypi.tuna.tsinghua.edu.cn/simple package_name
+
+# 生成永久配置
+pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+**Conda换源方法**：
+```bash
+conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+conda config --set show_channel_urls yes
+```
+
+### 5.2 IDE整合指南
+**VSCode配置**：
+1. 按`Ctrl+Shift+P`打开命令面板
+2. 搜索"Python: Select Interpreter"
+3. 选择虚拟环境中的python.exe路径
+
+**PyCharm配置**：
+1. 打开File > Settings > Project: xxx > Python Interpreter
+2. 点击齿轮图标选择"Add"
+3. 选择Existing environment并指向venv目录
+
+---
+
+## 六、知识拓展资源
+
+1. [官方venv文档](https://docs.python.org/3/library/venv.html) - Python标准环境管理工具手册
+2. [Conda备忘单](https://docs.conda.io/projects/conda/en/latest/user-guide/cheatsheet.html) - 常用命令速查表
+3. [Python打包指南](https://packaging.python.org/en/latest/) - 项目发布必备知识
+
+**实战练习**：尝试为一个Django项目和一个机器学习项目分别创建环境，安装以下依赖：
+```bash
+# Django项目
+django==3.2.18
+psycopg2-binary==2.9.5
+
+# 机器学习项目
+numpy==1.23.5
+pandas==1.5.3
+scikit-learn==1.2.2
+```
+
+---
+
+**最后提醒**：每次开始新项目时，养成`创建环境 → 激活环境 → 安装依赖`的条件反射，这将为你避免90%的环境问题！
+
+# 补充
+
+（由于技术原因，联网搜索暂不可用）
+
+---
+
+## 写给零基础新手的开篇指南
+![虚拟环境工作原理示意图]独立房间，拥有专属的Python解释器和软件包仓库）
+
+**先看一个生活案例**：你家的工具箱如果所有工具都混在一起，找螺丝刀时需要翻遍整个箱子。Python开发中的**虚拟环境**，就是给每个项目单独配置的工具抽屉，需要什么工具随时取用，互不干扰。
+
+---
+
+## 一、虚拟环境核心原理（深度解析）
+
+### 1.1 环境隔离三要素
+- **Python解释器隔离**：每个环境有独立的Python版本
+- **库存储隔离**：第三方包安装在环境专属目录
+- **路径优先级调整**：激活环境后优先使用环境内命令
+
+### 1.2 虚拟环境文件结构解剖
+```
+myenv/                  # 环境根目录
+├── bin/                # 核心命令目录（Linux/macOS）
+│   ├── python         # 专属Python解释器
+│   ├── pip            # 环境专属pip
+│   └── activate       # 激活脚本
+├── Scripts/            # Windows专用命令目录
+│   ├── activate.bat   # CMD激活脚本
+│   └── activate.ps1   # PowerShell激活脚本
+├── lib/                # 库存储目录
+│   └── python3.9/     # 对应Python版本
+│       └── site-packages/  # 第三方包安装位置
+└── pyvenv.cfg         # 环境配置文件
+```
+
+---
+
+## 二、Anaconda/Miniconda 专题详解
+
+### 2.1 发行版对比选择指南
+| 特性       | Miniconda       | Anaconda         |
+| ---------- | --------------- | ---------------- |
+| 安装包大小 | ~50MB           | ~3GB             |
+| 预装包数量 | 仅conda+python  | 1500+数据科学包  |
+| 适用场景   | 自定义环境开发  | 即开即用数据科学 |
+| 磁盘占用   | 灵活可控        | 默认占用10GB+    |
+| 推荐用户   | 开发者/进阶用户 | 数据分析新手     |
+
+**选择建议**：
+- 开发机器学习项目优先选Miniconda
+- 教学/快速原型开发可用Anaconda
+- 服务器环境务必选择Miniconda
+
+### 2.2 Windows系统安装全流程
+
+#### 2.2.1 安装前准备
+1. 访问[Miniconda下载页](https://docs.conda.io/en/latest/miniconda.html)
+2. 选择对应版本：
+   - Python 3.9（兼容性最佳）
+   - 64位安装程序（除非使用32位系统）
+3. 右键安装程序选择"以管理员身份运行"
+
+#### 2.2.2 安装过程关键步骤
+![conda安装界面](https://docs.conda.io/en/latest/_images/win-install-options.png)
+1. 安装类型选择：
+   - **Just Me**（单用户）或**All Users**（需管理员权限）
+2. 安装路径：
+   - 建议默认路径 `C:\Users\<用户名>\Miniconda3`
+   - 避免包含空格或中文的路径
+3. 高级选项：
+   - ✅ Add Miniconda3 to my PATH environment variable
+   - ✅ Register Miniconda3 as my default Python 3.9
+   - （⚠️ 老版本Python用户需谨慎勾选）
+
+#### 2.2.3 环境变量配置（补救方案）
+若安装时未勾选PATH配置，手动添加：
+1. 打开系统属性 → 高级 → 环境变量
+2. 在用户变量Path中添加：
+```
+   C:\Users\<用户名>\Miniconda3
+   C:\Users\<用户名>\Miniconda3\Scripts
+   C:\Users\<用户名>\Miniconda3\Library\bin
+   ```
+3. 验证配置：
+```cmd
+   conda --version
+   ```
+
+### 2.3 Conda核心操作手册
+
+#### 创建环境进阶技巧
+```bash
+# 创建指定Python版本的环境
+conda create -n py39 python=3.9
+
+# 创建包含基础科学计算包的环境
+conda create -n datascience python=3.9 numpy pandas matplotlib
+
+# 克隆现有环境
+conda create --name clone_env --clone original_env
+```
+
+#### 环境迁移完整方案
+```bash
+# 导出精确环境配置（包含渠道信息）
+conda env export > environment.yml
+
+# 根据yml文件重建环境
+conda env create -f environment.yml
+
+# 跨平台迁移技巧（Windows→Linux）
+conda env export | grep -v "^prefix: " > environment.yml
+```
+
+### 2.4 安装后管理指南
+
+#### 存储位置管理
+- 默认环境存储路径：
+  ```
+  C:\Users\<用户名>\Miniconda3\envs\   # Windows
+  ~/miniconda3/envs/                # Linux/macOS
+  ```
+- 修改默认环境路径：
+  ```bash
+  conda config --add envs_dirs /new/path
+  ```
+
+#### 磁盘空间清理
+```bash
+# 删除无用安装包缓存
+conda clean --all
+
+# 查看各环境占用空间
+conda env list --verbose
+
+# 彻底卸载环境
+conda remove --name env_name --all
+```
+
+#### 完全卸载Conda
+1. 删除安装目录（如 `C:\Miniconda3`）
+2. 清理环境变量PATH中的conda相关路径
+3. 删除以下隐藏配置文件：
+   - `C:\Users\<用户名>\.condarc`
+   - `C:\Users\<用户名>\.conda\`
+
+---
+
+## 三、避坑大全（含解决方案）
+
+### 3.1 环境激活异常处理
+
+#### 症状：'conda' 不是内部或外部命令
+**解决方案**：
+1. 检查环境变量PATH是否包含conda路径
+2. 尝试在Anaconda Prompt中执行命令
+3. 重新运行安装程序的"Repair"功能
+
+#### 症状：无法加载Activate.ps1脚本
+**解决方案**（PowerShell）：
+```powershell
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+### 3.2 多版本Python管理策略
+```bash
+# 查看所有Python版本
+conda search python
+
+# 创建不同版本环境
+conda create -n py27 python=2.7
+conda create -n py310 python=3.10
+
+# 切换全局默认Python
+conda install python=3.10
+```
+
+### 3.3 混合使用conda与pip原则
+1. 优先使用conda安装基础包
+2. pip安装conda仓库没有的包
+3. 安装顺序：conda → pip → conda
+4. 重要包用conda固定版本：
+   ```bash
+   conda install numpy=1.21
+   ```
+
+---
+
+## 四、可视化工具推荐
+
+### 4.1 Anaconda Navigator
+![Navigator界面](https://docs.anaconda.com/_images/nav-logo.png)
+- 图形化环境管理
+- 一键安装常见IDE
+- 包搜索可视化
+
+### 4.2 VS Code集成方案
+1. 安装Python扩展
+2. 按Ctrl+Shift+P选择解释器
+3. 选择虚拟环境中的python.exe路径
+
+---
+
+## 五、最佳实践清单
+
+1. **命名规范**：环境名体现用途（如 `web_django`）
+2. **定期清理**：每月执行 `conda clean --all`
+3. **依赖固化**：每次修改环境后更新requirements.txt
+4. **环境隔离**：不同项目严禁共用环境
+5. **备份策略**：重要环境导出yml文件存档
+
+---
+
+## 六、终极配置方案
+
+### 6.1 永久换源配置
+```bash
+# conda清华源配置
+conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
+conda config --set show_channel_urls yes
+
+# pip阿里云镜像
+pip config set global.index-url https://mirrors.aliyun.com/pypi/simple/
+```
+
+### 6.2 环境快速切换脚本
+```bash
+# env_switch.bat（Windows）
+@echo off
+set /p env_name=请输入环境名称：
+call conda activate %env_name%
+```
+
+---
+
+**特别提醒**：遇到环境问题时，记住这个万能三步法：
+1. 检查是否激活正确环境
+2. 确认Python解释器路径
+3. 查看已安装包列表验证依赖
+
+现在，你已经掌握了Python环境管理的核心技能！建议创建测试环境进行实操练习，后续开发中遇到任何环境问题，都可回查本指南找到解决方案。
+
+---
+
+## TeX Live+VSCode的本地LaTeX配置
+
+- **URL**: https://zhoucourier.github.io/posts/关于latex/
+- **Published**: 2024-12-04
+
+## 前言
+
+两个月前，我把MacTex（TeX Live的mac发行版）从mac中删除，因为mac的磁盘空间不足。然而，MikTex带来的问题超乎我的想象。原本以为MikTex仅仅是精简了包，空间上大大缩减，谁知在编译中文的时候，MikTex频频出问题。Claude多次提醒我可能是MikTex对于中文的支持不够好。事实证明（至少在我的mac上如此）MikTex只能保证在编译诸如`test.tex`、`test02.tex`和`test03.tex`的时候不会出问题（也可能是因为我太菜了没搞明白）。
+
+毕竟第一次使用MacTex是2024.6，赶着要数模，也没什么空来捣鼓，只能匆匆忙忙，大部分时间都在overleaf上了，便也没精力来看这个本地部署的$\LaTeX$。当时不知何时发现安装了2023和2024两个版本的TeX Live😅，（话说回来，其实在实际中在线的overleaf使用中，2023版本的也曾几次被启用过，来应对2017年的cls模板兼容性问题）自己便索性删掉换成体积更小的MacTex了。
+
+> 使用 TexLive 代替 MiKTeX，因为 TeX Live 在 macOS 上的中文支持更好。 ——Claude
+
+```latex
+%test.tex
+
+%纯英文
+\documentclass{article}
+\begin{document}
+Hello World
+\end{document}
+```
+
+```latex
+%test02.tex
+
+%使用xeCJK的简单中文xelatex
+\documentclass{article}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}
+\begin{document}
+你好，世界
+Hello World
+\end{document}
+```
+
+```latex
+%test03.tex
+
+%使用ctex的简单中文xelatex
+\documentclass{article}
+\usepackage[fontset=none]{ctex}  % 禁用默认字体配置
+\setCJKmainfont{Songti SC}     % 手动设置中文字体
+\begin{document}
+你好，世界
+Hello World
+\end{document}
+```
+
+然而，一旦遇到如下文档`example.tex`的`preamble`的时候，MikTex便会大量报错且重复尝试多次编译且耗时。
+
+{% spoiler "点击显示代码" %}
+
+```latex
+% example.tex
+
+% !Mode:: "TeX:UTF-8"
+% !TEX program  = xelatex
+
+%\documentclass{cumcmthesis}
+\documentclass[withoutpreface, bwprint]{cumcmthesis} %去掉封面与编号页
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{subcaption} % 子标题
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{float}
+\usepackage{url}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[UTF8, CJKmath=true, AutoFakeBold = true]{xeCJK}
+\setCJKmainfont{Songti SC}  % 设置中文字体，可以根据系统替换其他中文字体
+\lstset{
+    columns=fixed,
+    numbers=left,                                         % 在左侧显示行号
+    frame=none,                                           % 不显示背景边框
+    backgroundcolor=\color[RGB]{245, 245, 244},             % 设定背景颜色
+    keywordstyle=\color[RGB]{40, 40, 255},                  % 设定关键字颜色
+    numberstyle=\footnotesize\color{darkgray},            % 设定行号格式
+    commentstyle=\it\color[RGB]{0, 96, 96},                 % 设置代码注释的格式
+    stringstyle=\rmfamily\slshape\color[RGB]{128, 0, 0},    % 设置字符串格式
+    showstringspaces=false,                               % 不显示字符串中的空格
+    language=Matlab,                                      % 设置语言
+}
+
+\title{机场出租车调度与司机决策问题}
+\tihao{C}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+```
+
+{% endspoiler %}
+
+这个`example.tex`的`preamble`是老师给的国赛数模模板，还有个`cumcmthesis.cls`在同级目录下。
+
+{% spoiler "点击显示代码" %}
+
+```latex
+%cumcmthesis.cls
+
+\NeedsTeXFormat{LaTeX2e}[1995/12/01]
+\ProvidesClass{cumcmthesis}
+              [2017/09/16 v2.6 Standard LaTeX Template for CUMCM]
+%% Inital Code
+\newif\if@mcm@bwprint\@mcm@bwprintfalse
+\newif\if@mcm@preface\@mcm@prefacetrue
+% tokens definition
+%%%% 承诺书
+\newcommand\mcm@tokens@keywords{}
+\newcommand*\mcm@tokens@tihao{}
+\newcommand*\mcm@tokens@baominghao{}
+\newcommand*\mcm@tokens@schoolname{}
+\newcommand*\mcm@tokens@membera{}
+\newcommand*\mcm@tokens@memberb{}
+\newcommand*\mcm@tokens@memberc{}
+\newcommand*\mcm@tokens@supervisor{}
+\newcommand*\mcm@tokens@yearinput{}
+\newcommand*\mcm@tokens@monthinput{}
+\newcommand*\mcm@tokens@dayinput{}
+%%%% 编号专用页
+% 没有
+%% Declaration of Options
+\DeclareOption{colorprint}{\@mcm@bwprintfalse}
+\DeclareOption{bwprint}{\@mcm@bwprinttrue}
+\DeclareOption{withoutpreface}{\@mcm@prefacefalse}
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
+%% Executing of Options
+\ExecuteOptions{colorprint}
+\ProcessOptions\relax
+%% Loading Class
+\LoadClass[a4paper,12pt]{article}
+%% Loading Package
+\RequirePackage{ifxetex}
+\RequireXeTeX
+\ifxetex\else
+\ClassError{mcmthesis}{You must use the `xelatex' driver\MessageBreak Please choose `xelatex'}{%
+Just choose `xelatex', no `pdflatex' or `latex' and so on.}
+\fi
+% 支持中文的 ctex 宏包
+\RequirePackage{ctex}
+% 页面布局
+\RequirePackage{geometry}
+% 数学宏包
+\RequirePackage{amsmath}
+\RequirePackage{amsfonts}
+\RequirePackage{amssymb}
+\RequirePackage{bm}
+%\RequirePackage{titletoc}
+% 设置颜色
+\RequirePackage{xcolor}
+% 插入图片
+\RequirePackage{graphicx}
+\RequirePackage{float}
+% 表格
+\RequirePackage{array}
+%% 长表格
+\RequirePackage{longtable}
+%% booktabs 提供了\toprule 等命令.
+\RequirePackage{booktabs,tabularx}
+%% multirow 支持在表格中跨行
+\RequirePackage{multirow}
+%% 调整间隔, 让表格更好看些
+\RequirePackage{bigstrut}
+%% 在跨行表格中输入定界符
+\RequirePackage{bigdelim}
+% 保护脆落命令
+\RequirePackage{cprotect}
+% 设置代码环境
+\RequirePackage{listings}
+\RequirePackage{xcolor}
+% 插入链接
+\RequirePackage{url}
+% 绘图的包
+%\RequirePackage{tikz}
+%\usetikzlibrary{snakes}
+
+% 字图与子标题
+\RequirePackage{subcaption}
+\RequirePackage[titles]{tocloft}
+%\renewcommand{\cftdot}{$\cdot$}
+%\renewcommand{\cftsecdotsep}{1.5}
+\renewcommand{\cftsecdotsep}{4.5}
+\setlength{\cftbeforesecskip}{7pt}
+\setlength{\cftbeforesubsecskip}{3pt}
+%\setlength{\cftbeforesubsecskip}{5pt}
+\renewcommand{\cftsecfont}{\bfseries\zihao{-4}\heiti}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftsecdotsep}}
+\renewcommand{\cftsecaftersnumb}{\hskip.4em}
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{
+  frame=tb,
+  aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=flexible,
+  framerule=1pt,
+  rulecolor=\color{gray!35},
+  backgroundcolor=\color{gray!5},
+  basicstyle={\small\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3,
+}
+% 首行缩进
+\RequirePackage{indentfirst}
+% 设置浮动体的标题
+\RequirePackage{caption}
+% 定制列表环境
+\RequirePackage{enumitem}
+% 下划线
+\RequirePackage{ulem}
+% 尺寸计算
+\RequirePackage{calc}
+
+\RequirePackage[titletoc,title]{appendix}
+
+%\RequirePackage[title,toc,titletoc]{appendix}
+
+\RequirePackage{etoolbox}
+\AtBeginEnvironment{thebibliography}{%
+    \phantomsection
+    \addcontentsline{toc}{section}{\refname}
+    }
+% 超链接 hyperref 的设置
+\RequirePackage{hyperref}
+% 智能自动化交叉引用
+\RequirePackage{cleveref}
+%% Document Layout
+% 页面布局
+\geometry{top=25mm,bottom=35mm,left=25mm,right=25mm, footskip=7mm}
+\renewcommand*{\baselinestretch}{1.38}
+% 修改tabular 环境, 设置表格中的行间距为正文行间距.
+\let\mcm@oldtabular\tabular
+\let\mcm@endoldtabular\endtabular
+\renewenvironment{tabular}%
+	{\bgroup%
+	\renewcommand{\arraystretch}{1.38}%
+	\mcm@oldtabular}%
+	{\mcm@endoldtabular\egroup}
+% 每行缩进两个汉字
+\setlength\parindent{2em}
+% 设置字体
+\setmainfont{Times New Roman}
+%\setmonofont{Courier New}
+\setsansfont{Arial}
+\setCJKfamilyfont{kai}[AutoFakeBold]{Heiti TC}
+\newcommand*{\kai}{\CJKfamily{kai}}
+\setCJKfamilyfont{song}[AutoFakeBold]{Songti SC}
+\newcommand*{\song}{\CJKfamily{song}}
+
+\renewcommand\normalsize{%
+	\@setfontsize\normalsize{12.05}{14.45}%
+	\abovedisplayskip 12\p@ \@plus3\p@ \@minus7\p@
+	\abovedisplayshortskip \z@ \@plus3\p@
+	\belowdisplayshortskip 6.5\p@ \@plus3.5\p@ \@minus3\p@}
+% 数学环境, 定理等设置
+\newtheorem{definition}{\mcm@cap@definition}
+\newtheorem{theorem}{\mcm@cap@theorem}
+\newtheorem{lemma}{\mcm@cap@lemma}
+\newtheorem{corollary}{\mcm@cap@corollary}
+\newtheorem{assumption}{\mcm@cap@assumption}
+\newtheorem{conjecture}{\mcm@cap@conjecture}
+\newtheorem{axiom}{\mcm@cap@axiom}
+\newtheorem{principle}{\mcm@cap@principle}
+\newtheorem{problem}{\mcm@cap@problem}
+\newtheorem{example}{\mcm@cap@example}
+\newtheorem{proof}{\mcm@cap@proof}
+\newtheorem{solution}{\mcm@cap@solution}
+
+% 浮动环境设置
+% 默认情况下, \LaTeX{} 要求每页的文字至少占据 20%,否则该页就只单独放置一个浮动环境,
+% 而这通常不是我们想要的, 我们将这个要求降低到 5%.
+ \renewcommand*{\textfraction}{0.05}
+% 有时如果多个浮动环境连续放在一起, \LaTeX{}
+% 会将它们分在几个不同页，即使它们可在同一页放
+% 得下. 我们可以通过修改 |\topfraction| 和 |\bottomfraction| 分别设置顶端和底端的浮
+% 动环境的最大比例.
+ \renewcommand*{\topfraction}{0.9}
+ \renewcommand*{\bottomfraction}{0.8}
+% 有时\LaTeX{}会把一个浮动环境单独放在一页,
+% 我们要求这个环境至少要占据 85% 才能单独放在一页.
+% 注意:  |\floatpagefraction| 的数值必须小于 |\topfraction|.
+ \renewcommand*{\floatpagefraction}{0.85}
+% 关于图片 graphicx
+ % 如果图片没有指定后缀, 依次按下列顺序搜索
+\DeclareGraphicsExtensions{.pdf,.eps,.jpg,.png}
+ % 设置图表搜索路径, 可以给图表文件夹取如下名字
+\graphicspath{{figures/}{figure/}{pictures/}%
+  {picture/}{pic/}{pics/}{image/}{images/}}
+% 图表标题
+\DeclareCaptionFont{song}{\songti}
+\DeclareCaptionFont{minusfour}{\zihao{-4}}
+\captionsetup[figure]{%
+	format=hang,   % 标题从第二行开始都有缩进, 应该和 justification=raggedright 的效果一样.
+	labelsep=quad, % 分隔符是一个空格
+	font={song,minusfour,bf}, % 图的字体, 宋体小四
+	position=bottom % position=bottom, 不代表标题放在下面, 标题仍放在你放\caption的位置.
+}
+\captionsetup[table]{%
+	format=hang,   % 标题从第二行开始都有缩进, 应该和 justification=raggedright 的效果一样.
+	labelsep=quad, % 分隔符是一个空格
+	font={song,minusfour,bf}, % 表的字体, 宋体小四
+	position=top % position=bottom, 不代表标题放在下面, 标题仍放在你放\caption的位置.
+}
+% 列表环境设置
+\setlist{%
+	topsep=0.3em, % 列表顶端的垂直空白
+	partopsep=0pt, % 列表环境前面紧接着一个空白行时其顶端的额外垂直空白
+	itemsep=0ex plus 0.1ex, % 列表项之间的额外垂直空白
+	parsep=0pt, % 列表项内的段落之间的垂直空白
+	leftmargin=1.5em, % 环境的左边界和列表之间的水平距离
+	rightmargin=0em, % 环境的右边界和列表之间的水平距离
+	labelsep=0.5em, % 包含标签的盒子与列表项的第一行文本之间的间隔
+	labelwidth=2em % 包含标签的盒子的正常宽度；若实际宽度更宽，则使用实际宽度。
+}
+
+% 超链接
+	 \hypersetup{%
+%         xetex,
+		% unicode=false, % hyperref 和 xetex 同时使用时不能开启 Unicode 选项.
+         pdfstartview=FitH,
+         CJKbookmarks=true,
+         bookmarksnumbered=true,
+         bookmarksopen=true,
+         colorlinks, %注释掉此项则交叉引用为彩色边框(将colorlinks和pdfborder同时注释掉)
+         pdfborder=001,   %注释掉此项则交叉引用为彩色边框
+		 allcolors=black,
+		 breaklinks=true}%
+% \if@mcm@bwprint
+% \AtBeginDocument{\hypersetup{hidelinks}}
+% \else\relax\fi
+\pdfstringdefDisableCommands{%
+	\def\cftdotfill{ }%
+}
+\lstnewenvironment{tcode}
+  {
+    \lstset{basicstyle = \small\ttfamily,
+        language=TeX,
+        tabsize = 4,
+        frame = single,
+        escapechar = `,
+        breaklines = true,
+        breakatwhitespace = true,
+        frameround = tttt,
+    }
+  }
+  {}
+%%% crefformat settings
+\crefformat{figure}{#2图~#1#3}
+\crefrangeformat{figure}{图~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{figure}{图~(#2#1#3)}{和~(#2#1#3)}{，(#2#1#3)}{和~(#2#1#3)}
+
+\crefformat{table}{#2表#1#3}
+\crefrangeformat{table}{表(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{table}{表~(#2#1#3)}{和~(#2#1#3)}{，(#2#1#3)}{和~(#2#1#3)}
+
+\crefformat{equation}{#2~(#1#3)}
+\crefrangeformat{equation}{~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{equation}{~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{definition}{#2\mcm@cap@definition~#1#3}
+\crefrangeformat{definition}{\mcm@cap@definition~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{definition}{\mcm@cap@definition~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{theorem}{#2\mcm@cap@theorem~#1#3}
+\crefrangeformat{theorem}{\mcm@cap@theorem~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{theorem}{\mcm@cap@theorem~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{lemma}{#2\mcm@cap@lemma~#1#3}
+\crefrangeformat{lemma}{\mcm@cap@lemma~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{lemma}{\mcm@cap@lemma~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{corollary}{#2\mcm@cap@corollary~#1#3}
+\crefrangeformat{corollary}{\mcm@cap@corollary~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{corollary}{\mcm@cap@corollary~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{assumption}{#2\mcm@cap@assumption~#1#3}
+\crefrangeformat{assumption}{\mcm@cap@assumption~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{assumption}{\mcm@cap@assumption~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{conjecture}{#2\mcm@cap@conjecture~#1#3}
+\crefrangeformat{conjecture}{\mcm@cap@conjecture~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{conjecture}{\mcm@cap@conjecture~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{axiom}{#2\mcm@cap@axiom~#1#3}
+\crefrangeformat{axiom}{\mcm@cap@axiom~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{axiom}{\mcm@cap@axiom~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{principle}{#2\mcm@cap@principle~#1#3}
+\crefrangeformat{principle}{\mcm@cap@principle~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{principle}{\mcm@cap@principle~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{problem}{#2\mcm@cap@problem~#1#3}
+\crefrangeformat{problem}{\mcm@cap@problem~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{problem}{\mcm@cap@problem~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{example}{#2\mcm@cap@example~#1#3}
+\crefrangeformat{example}{\mcm@cap@example~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{example}{\mcm@cap@example~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{proof}{#2\mcm@cap@proof~#1#3}
+\crefrangeformat{proof}{\mcm@cap@proof~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{proof}{\mcm@cap@proof~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{solution}{#2\mcm@cap@solution~#1#3}
+\crefrangeformat{solution}{\mcm@cap@solution~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{solution}{\mcm@cap@solution~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Document Markup
+
+% 生成封面, 使用\maketitle
+\renewcommand{\maketitle}{\par
+	\begingroup
+      \newpage
+      \global\@topnum\z@   % Prevents figures from going at top of page.
+      \@maketitle
+    \endgroup
+  \global\let\thanks\relax
+  \global\let\maketitle\relax
+  \global\let\@maketitle\relax
+  \global\let\@thanks\@empty
+  \global\let\@author\@empty
+  \global\let\@date\@empty
+  \global\let\@title\@empty
+  \global\let\title\relax
+  \global\let\author\relax
+  \global\let\date\relax
+  \global\let\and\relax
+}
+\def\@maketitle{%
+  \newpage
+  \if@mcm@preface
+  \null
+ % 承诺书
+ \vskip2ex
+  \thispagestyle{empty}
+  {\zihao{4}\noindent\mcm@commit@string@headname\\[-8pt]
+  \noindent\rule[5pt]{\textwidth-1.34em}{.5pt}\par}
+  \begin{center}%
+    {\zihao{-3}\bfseries\heiti \mcm@commit@string@titlea \par}%
+    {\vskip1ex\zihao{3}\bfseries\songti \mcm@commit@string@titleb \par}
+  \end{center}
+    {\zihao{-4} \mcm@commit@string@contents \par}
+    {\vskip1ex\zihao{-4}
+    \renewcommand{\ULthickness}{0.4pt}\setlength{\ULdepth}{2pt}
+    \hspace*{2em}\mcm@commit@string@problemnum\uline{\hspace{1em}\mcm@tokens@tihao\hfill}\makebox[0.66em]{}\par
+    \mcm@commit@string@signupnum\uline{\hspace{1em}\mcm@tokens@baominghao\hfill}\makebox[0.66em]{}\par
+    \mcm@commit@string@schoolname\uline{\hfill\mcm@tokens@schoolname\hfill}\makebox[0.66em]{}\par
+    \newlength{\mcm@lenB}
+    \settowidth{\mcm@lenB}{\mcm@commit@string@membername\hspace{1em}1.}
+    \setlength{\mcm@lenB}{\textwidth-\mcm@lenB}
+    % 不这样做右边难以对齐!
+    \mcm@commit@string@membername
+    \begin{minipage}[t]{\mcm@lenB}
+   	1.\uline{\hspace{1em}\mcm@tokens@membera\hfill} \makebox[0.46em]{}\par
+   	2.\uline{\hspace{1em}\mcm@tokens@memberb\hfill} \makebox[0.46em]{}\par
+   	3.\uline{\hspace{1em}\mcm@tokens@memberc\hfill} \makebox[0.46em]{}\par
+   \end{minipage}\par\vskip1ex
+    \mcm@commit@string@supervisorname\uline{\hspace{1em}\mcm@tokens@supervisor\hfill}\makebox[0.66em]{}\par
+    \hspace{0.1cm} （{\kaishu 指导教师签名意味着对参赛队的行为和论文的真实性负责}）
+    %{\kaishu\mcm@commit@string@inform\par}
+    \vskip2ex
+    \newlength{\mcm@lenA}
+    \settowidth{\mcm@lenA}{请仔细核对，提交后将不再允许做任何修改。如}% 虽然"日期"刚好在"错误"下面, 但注意"日期"还会缩进, 所以要省去"填写""两字
+    \hspace*{\mcm@lenA}\mcm@commit@string@date\hspace{0.5em}\uline{\hfill\hspace{1em}\mcm@tokens@yearinput\hspace{1em}\hfill}%
+    \mcm@commit@string@year\uline{\hfill\mcm@tokens@monthinput\hfill}\mcm@commit@string@month%
+    \uline{\hfill\mcm@tokens@dayinput\hfill}\mcm@commit@string@day\makebox[1em]{}\par}
+    \vskip1ex
+    {\kaishu\bfseries\mcm@commit@string@inform\par}
+	\vfill
+	\null
+% 编号专用页
+	\else
+	\fi
+	\makeothertitle
+	}
+
+%% 定义 编号专用页
+\def\makeothertitle{%
+  \if@mcm@preface
+  \par
+\newpage
+\null
+\thispagestyle{empty}
+{\zihao{4}\noindent\begin{tabularx}{\textwidth}{cXcX@{}}
+\mcm@numberpage@string@headname & & \mcm@numberpage@string@allcountrynum&\\[-5pt]
+\mcm@numberpage@string@headnameb & &\mcm@numberpage@string@allcountrynumb&\\
+\cline{2-2}\cline{4-4}
+\end{tabularx}
+
+\vspace*{1.2em}
+
+\noindent\rule{\textwidth}{1pt}\par}
+\begin{center}
+{\zihao{4}\bfseries\heiti \mcm@numberpage@string@titlea\par}
+{\vskip1ex\zihao{3}\songti \bfseries\mcm@numberpage@string@titleb\par}
+\end{center}\par
+{%
+\zihao{4}
+\vskip3em
+\hspace*{2em}\mcm@numberpage@string@appraiselog
+\par
+\newlength{\mcm@lenC}
+\setlength{\mcm@lenC}{\textwidth-8.72em}
+\setlength{\mcm@lenC}{\mcm@lenC/6}
+\newlength{\mcm@lenD}
+\settoheight{\mcm@lenD}{\mcm@numberpage@string@reviewer}
+\setlength{\mcm@lenD}{\mcm@lenD+2em}
+\newlength{\mcm@lenF}
+\settoheight{\mcm@lenF}{\mcm@numberpage@string@remarks}
+\setlength{\mcm@lenF}{\mcm@lenF+2em}
+\newcolumntype{P}{@{}p{\mcm@lenC}@{}}
+\hspace*{1.5em}\begin{tabular}{|!{\hspace{4pt}}c!{\hspace{4pt}}|*{6}{P|}}
+ \hline
+ \rule{0pt}{\mcm@lenD}\raisebox{0.6em}[0pt][0pt]{\mcm@numberpage@string@reviewer} & & & & & &  \\\cline{1-7}
+ \rule{0pt}{\mcm@lenF}\raisebox{0.6em}[0pt][0pt]{\mcm@numberpage@string@remarks} & & & & & &  \\
+ \hline
+\end{tabular}\par
+\vskip5em
+\hspace*{2em}\mcm@numberpage@string@countrynum}
+
+\vfill
+{\zihao{-4}\kaishu\bfseries\mcm@numberpage@string@inform\par}
+
+\null
+\newpage
+\null
+\setcounter{page}{1}
+{\centering \zihao{3}\bfseries \@title\par}
+\vskip1ex
+\else
+\setcounter{page}{1}
+{\centering \zihao{3}\bfseries \@title\par}
+\vskip1ex
+\fi
+}
+
+% 中文标题名称设置
+\renewcommand\contentsname{\mcm@cap@contentsname}
+\renewcommand\listfigurename{\mcm@cap@listfigurename}
+\renewcommand\listtablename{\mcm@cap@listtablename}
+\renewcommand\refname{\mcm@cap@refname}
+\renewcommand\indexname{\mcm@cap@indexname}
+\renewcommand\figurename{\mcm@cap@figurename}
+\renewcommand\tablename{\mcm@cap@tablename}
+\renewcommand\appendixname{\mcm@cap@appendixname}
+\renewcommand\abstractname{\mcm@cap@abstractname}
+
+% 中文标题格式设置
+% 目录深度
+\setcounter{secnumdepth}{3}
+% 节标题格式, 居中, 使用\chinese命令修改计数器
+\def\@seccntformat#1{\csname the#1\endcsname\ }
+\renewcommand\thesection{\chinese{section}、}
+\renewcommand\thesubsection{\arabic{section}\thinspace.\thinspace\arabic{subsection}}
+\renewcommand\thesubsubsection{\thesubsection\thinspace.\thinspace\arabic{subsubsection}}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+ 	{-3.5ex \@plus -1ex \@minus -.2ex}%
+	{2.3ex \@plus.2ex}%
+	{\centering\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+	{-3.25ex\@plus -1ex \@minus -.2ex}%
+	{1.5ex \@plus .2ex}%
+	{\normalfont\large\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+	{-3.25ex\@plus -1ex \@minus -.2ex}%
+	{1.5ex \@plus .2ex}%
+	{\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+	{3.25ex \@plus1ex \@minus.2ex}%
+	{-1em}%
+	{\normalfont\normalsize\bfseries}}
+\renewcommand\subparagraph{\@startsection{subparagraph}{5}{\parindent}%
+	 {3.25ex \@plus1ex \@minus .2ex}%
+	 {-1em}%
+	 {\normalfont\normalsize\bfseries}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Define new environment and command
+%% 摘要两个字设置为 4 号.
+%% 定义摘要环境
+\renewenvironment{abstract}{%
+\if@twocolumn
+		\section*{\abstractname}%
+	\else
+	 \begin{center}%
+	{\zihao{4}\bfseries \abstractname\vspace{-.5em}\vspace{\z@}}%
+	 \end{center}%
+ 	 \quotation
+	\fi}
+	{\if@twocolumn\else\endquotation\newpage\null\fi}
+\renewenvironment{quotation}
+	{\list{}{\listparindent 2em%
+	 \itemindent \listparindent
+	 \rightmargin\z@
+	 \leftmargin\z@
+	 \parsep \z@ \@plus\p@}%
+	\item\relax}
+	{\endlist}
+
+\newcommand\keywords[1]{%
+	\renewcommand{\mcm@tokens@keywords}{#1}
+	\par
+	\vskip1ex
+	{\noindent\zihao{-4}\heiti\mcm@cap@keywordsname：}~{\mcm@tokens@keywords}
+	}
+% 定义附录
+
+% \renewcommand{\setthesection}{\appendixname\Alph{section}}
+% \renewcommand\appendix{\par
+	% \setcounter{section}{0}%
+	 % \setcounter{subsection}{0}%
+	% \gdef\thesection{\appendixname\@Alph\c@section}}
+% 重定义参考文献环境
+\renewenvironment{thebibliography}[1]
+     {\section*{\refname}%
+      \@mkboth{\MakeUppercase\refname}{\MakeUppercase\refname}%
+      \list{\@biblabel{\@arabic\c@enumiv}}%
+           {\settowidth\labelwidth{\@biblabel{#1}}%
+            \leftmargin\labelwidth
+            \advance\leftmargin\labelsep
+            \@openbib@code
+            \usecounter{enumiv}%
+            \let\p@enumiv\@empty
+            \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+      \sloppy
+      \clubpenalty4000
+      \@clubpenalty \clubpenalty
+      \widowpenalty4000%
+      \sfcode`\.\@m}
+     {\def\@noitemerr
+       {\@latex@warning{Empty `thebibliography' environment}}%
+      \endlist}
+
+\newcommand*\tihao[1]{%
+	\renewcommand{\mcm@tokens@tihao}{#1}}
+\newcommand*\baominghao[1]{%
+	\renewcommand{\mcm@tokens@baominghao}{#1}}
+\newcommand*\schoolname[1]{%
+	\renewcommand{\mcm@tokens@schoolname}{#1}}
+\newcommand*\membera[1]{%
+	\renewcommand{\mcm@tokens@membera}{#1}}
+\newcommand*\memberb[1]{%
+	\renewcommand{\mcm@tokens@memberb}{#1}}
+\newcommand*\memberc[1]{%
+	\renewcommand{\mcm@tokens@memberc}{#1}}
+\newcommand*\supervisor[1]{%
+	\renewcommand{\mcm@tokens@supervisor}{#1}}
+\newcommand*\yearinput[1]{%
+	\renewcommand{\mcm@tokens@yearinput}{#1}}
+\newcommand*\monthinput[1]{%
+	\renewcommand{\mcm@tokens@monthinput}{#1}}
+\newcommand*\dayinput[1]{%
+	\renewcommand{\mcm@tokens@dayinput}{#1}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Initialization
+ %%%数学定理相关的常量
+\newcommand*{\mcm@cap@definition}{定义}
+\newcommand*{\mcm@cap@theorem}{定理}
+\newcommand*{\mcm@cap@lemma}{引理}
+\newcommand*{\mcm@cap@corollary}{推论}
+\newcommand*{\mcm@cap@assumption}{假设}
+\newcommand*{\mcm@cap@conjecture}{猜想}
+\newcommand*{\mcm@cap@axiom}{公理}
+\newcommand*{\mcm@cap@principle}{定律}
+\newcommand*{\mcm@cap@problem}{问题}
+\newcommand*{\mcm@cap@example}{例}
+\newcommand*{\mcm@cap@proof}{证明}
+\newcommand*{\mcm@cap@solution}{解}
+ %%%  中文标题名称
+\newcommand*{\mcm@cap@contentsname}{目录}
+\newcommand*{\mcm@cap@listfigurename}{插图清单}
+\newcommand*{\mcm@cap@listtablename}{附表清单}
+\newcommand*{\mcm@cap@refname}{参考文献}
+\newcommand*{\mcm@cap@indexname}{索引}
+\newcommand*{\mcm@cap@figurename}{图}
+\newcommand*{\mcm@cap@tablename}{表}
+\newcommand*{\mcm@cap@appendixname}{附录}
+\newcommand*{\mcm@cap@abstractname}{摘要}
+ %%%  中文关键字
+\newcommand*{\mcm@cap@keywordsname}{关键词}
+
+ %%% 承诺书中的常量
+\newcommand*\mcm@commit@string@headname{赛区评阅编号（由赛区组委会填写）：}
+\newcommand*\mcm@commit@string@titlea{\the\year 高教社杯全国大学生数学建模竞赛}
+\newcommand*\mcm@commit@string@titleb{承\hspace{1em}诺\hspace{1em}书}
+\newcommand\mcm@commit@string@contents{\quotation
+我们仔细阅读了《全国大学生数学建模竞赛章程》和《全国大学生数学建模竞赛参赛规则》（以下简称 “竞赛章程和参赛规则”，可从http://www.mcm.edu.cn下载）。
+
+我们完全清楚，在竞赛开始后参赛队员不能以任何方式，包括电话、电子邮件、“贴吧”、QQ群、微信群等，与队外的任何人（包括指导教师）交流、讨论与赛题有关的问题；无论主动参与讨论还是被动接收讨论信息都是严重违反竞赛纪律的行为。
+
+我们完全清楚，在竞赛中必须合法合规地使用文献资料和软件工具，不能有任何侵犯知识产权的行为。否则我们将失去评奖资格，并可能受到严肃处理。
+
+{\bfseries\song 我们以中国大学生名誉和诚信郑重承诺，严格遵守竞赛章程和参赛规则，以保证竞赛的公正、公平性。如有违反竞赛章程和参赛规则的行为，我们将受到严肃处理。}
+
+我们授权全国大学生数学建模竞赛组委会，可将我们的论文以任何形式进行公开展示（包括进行网上公示，在书籍、期刊和其他媒体进行正式或非正式发表等）。
+\endquotation
+}
+\newcommand*\mcm@commit@string@problemnum{我们参赛选择的题号（从A/B/C/D/E中选择一项填写）：}
+\newcommand*\mcm@commit@string@signupnum{我们的报名参赛队号（12位数字全国统一编号）：}
+\newcommand*\mcm@commit@string@schoolname{参赛学校（完整的学校全称，不含院系名）：}
+\newcommand*\mcm@commit@string@membername{参赛队员 (打印并签名) ：}
+\newcommand*\mcm@commit@string@supervisorname{指导教师或指导教师组负责人  (打印并签名)：}
+\newcommand\mcm@commit@string@inform{\quotation
+\noindent{（\bfseries\kai 请勿改动此页内容和格式。此承诺书打印签名后作为纸质论文的封面，注意电子版论文中不得出现此页。%
+以上内容请仔细核对，如填写错误，论文可能被取消评奖资格。）}
+\endquotation
+}
+\newcommand*\mcm@commit@string@date{日期:}
+\newcommand*\mcm@commit@string@year{年}
+\newcommand*\mcm@commit@string@month{月}
+\newcommand*\mcm@commit@string@day{日}
+\newcommand*\mcm@commit@string@appraisenum{赛区评阅编号（由赛区组委会评阅前进行编号）：}
+
+ %%% 编号专用页中的常量
+\newcommand*\mcm@numberpage@string@headname{赛区评阅编号：}
+\newcommand*\mcm@numberpage@string@headnameb{（由赛区填写）}
+\newcommand*\mcm@numberpage@string@allcountrynum{全国评阅编号：}
+\newcommand*\mcm@numberpage@string@allcountrynumb{（全国组委会填写）}
+\newcommand*\mcm@numberpage@string@titlea{\the\year 高教社杯全国大学生数学建模竞赛}
+\newcommand*\mcm@numberpage@string@titleb{编\hspace{.5em}号\hspace{.5em}专\hspace{.5em}用\hspace{.5em}页}
+\newcommand*\mcm@numberpage@string@appraiselog{赛区评阅记录（可供赛区评阅时使用）：}
+\newcommand\mcm@numberpage@string@reviewer{\shortstack{评\\ 阅\\ 人}}
+\newcommand\mcm@numberpage@string@remarks{\shortstack{备\\ 注}}
+
+\newcommand*\mcm@numberpage@string@countrynum{送全国评阅统一编号:\par \hspace*{2em}（赛区组委会填写）}
+\newcommand\mcm@numberpage@string@inform{\quotation
+\noindent（{\bfseries\kai 请勿改动此页内容和格式。此编号专用页仅供赛区和全国评阅使用，参赛队打印后装订到纸质论文的第二页上。
+注意电子版论文中不得出现此页。}）
+\endquotation
+}
+%设置目录格式
+% 节的目录格式
+% \titlecontents{section}[0pt]{\vspace{2mm}\bfseries}
+% {\thecontentslabel\hskip.5em}{}{\titlerule*[0.5pc]{.}\contentspage}
+% % 小节的目录格式
+% \titlecontents{subsection}[30pt]{\songti}
+% {\thecontentslabel\hskip.5em}{}{\titlerule*[0.5pc]{.}\contentspage}
+% \titlecontents{subsubsection}[55pt]{\songti}
+% {\thecontentslabel\hskip.5em}{}{\titlerule*[0.5pc]{.}\contentspage}
+
+% 上标文献
+\newcommand{\upcite}[1]{$^{\mbox{\scriptsize \cite{#1}}}$}
+\newcommand{\supercite}[1]{\textsuperscript{\textsuperscript{\cite{#1}}}}
+\endinput
+```
+
+{% endspoiler %}
+
+虽然这个`cumcmthesis.cls`确实有点屎山吧，但生产力环境用起来的时候（比如三天的数模），可没有时间去修正和推倒从头来格式的编写。
+
+多天尝试无果后，于是只好卸载MikTex，重新装回来了MacTex。与第一次浑浑噩噩得接触大为不同，这次算是终于初探$\LaTeX$本地配置。也算是折腾出了为什么会有这么多用户不约而同地在配置完成$\LaTeX$后写配置文档心得的缘由。一方面算是个记录，一方面，算是个reference。
+
+## TeX Live+VSCode的本地$\LaTeX$配置
+
+- 安装MacTex和VSCode。
+
+  当然可以选择其他IDE，这都是个性化的。
+
+- 在VSCode的扩展商店中安装LaTeX Workshop插件
+
+  {% asset_img workshop.png 安装LaTeX Workshop插件 %} 
+
+  $\LaTeX$的PATH应该是会自动配置的，Win和Mac上都一样，不需要额外的操作。
+
+- 参考了VSCode工作区的设定（当然这也可自定义）来自
+
+  - 创建$\LaTeX$工作区
+    首先，我们先创建一个空文件夹。名称可以自己命名，要求最好不含中文、空格，分词可以使用下划线`_`来分词。（好习惯）
+
+    在VSCode中打开创建的文件夹，接着选择文件->将工作区另存为。
+
+    {% asset_img image.png "将工作区另存为" %}
+
+    我们把工作区保存在该文件夹目录下即可。
+
+  - 配置工作区
+    创建完工作区，我们就需要配置工作区，记住既然我们创建了工作区，那么所有的操作都在工作区内进行就可以了，切记不要去别的地方操作，那是没用的。
+
+    {% asset_img image-1.png "配置工作区" %}
+    将下述代码直接贴入`.code-workspace`文件中，下面我们再来谈谈这些代码的具体作用。
+    
+    
+
+{% spoiler "点击显示代码" %}
+
+```json
+    {
+      "folders": [
+        {
+          "path": "."
+        }
+      ],
+      "settings": {
+        "latex-workshop.latex.tools": [
+          {
+            "name": "xelatex",
+            "command": "xelatex",
+            "args": [
+              "-synctex=1",
+              "-interaction=nonstopmode",
+              "-file-line-error",
+              // "-pdf",
+              "%DOCFILE%"
+            ]
+          },
+          {
+            "name": "pdflatex",
+            "command": "pdflatex",
+            "args": [
+              "-synctex=1",
+              "-interaction=nonstopmode",
+              "-file-line-error",
+              "%DOCFILE%"
+            ]
+          },
+          {
+            "name": "makeindex",
+            "command": "makeindex",
+            "args": [
+              "%DOCFILE%.nlo",
+              "-s",
+              "nomencl.ist",
+              "-o",
+              "%DOCFILE%.nls"
+            ]
+          },
+          {
+            "name": "biber",
+            "command": "biber",
+            "args": [
+              "%DOCFILE%"
+            ]
+          },
+          {
+            "name": "bibtex",
+            "command": "bibtex",
+            "args": [
+              "%DOCFILE%"
+            ]
+          }
+        ],
+        "latex-workshop.latex.recipes": [
+          {
+            "name": "xelatex🔃",
+            "tools": [
+              "xelatex"
+            ]
+          },
+          {
+            "name": "xe->mkind->bib->xe*2🔃",
+            "tools": [
+              "xelatex",
+              "makeindex",
+              "biber",
+              "xelatex",
+              "xelatex"
+            ]
+          },
+          {
+            "name": "pdf->mkind->bib->pdf*2🔃",
+            "tools": [
+              "pdflatex",
+              "makeindex",
+              "biber",
+              "pdflatex",
+              "pdflatex"
+            ]
+          },
+          {
+            "name": "xe->bib->xe->xe🔃",
+            "tools": [
+              "xelatex",
+              "bibtex",
+              "xelatex",
+              "xelatex"
+            ]
+          },
+          {
+            "name": "biber🔃",
+            "tools": [
+              "biber"
+            ]
+          },
+          {
+            "name": "pdflatex🔃",
+            "tools": [
+              "pdflatex"
+            ]
+          },
+          {
+            "name": "pdf->bib->pdf->pdf🔃",
+            "tools": [
+              "pdflatex",
+              "bibtex",
+              "pdflatex",
+              "pdflatex"
+            ]
+          },
+          {
+            "name": "BibTeX🔃",
+            "tools": [
+              "bibtex"
+            ]
+          }
+        ],
+        "latex-workshop.showContextMenu": true,
+        "latex-workshop.view.pdf.viewer": "tab", //使用 VSCode 内置标签页 PDF 查看器
+        "latex-workshop.latex.synctex.path": "synctex",
+        "latex-workshop.view.pdf.ref.viewer": "tab",
+        "latex-workshop.latex.recipe.default": "lastUsed", // 使用上次的编译方式
+        "editor.wordWrap": "on", //VSCode 的全局编辑器设置，自动换行功能
+        "latex-workshop.synctex.synctexjs.enabled": false, // 禁用 JavaScript SyncTeX
+        "latex-workshop.synctex.afterBuild.enabled": true, // 构建后启用 SyncTeX
+        "latex-snippets.autoSuggestionOn": true, //LaTeX 代码片段（snippets）的自动建议设置，在编写 LaTeX 文档时自动提供代码片段建议
+      }
+    }
+```
+{% endspoiler %}
+
+在使用 $\LaTeX$ 编译文件时，`.synctex.gz`文件是 SyncTeX 同步功能生成的压缩文件。这个文件主要用于文本编辑器和 PDF 阅读器之间的正向和反向同步。上述配置已经确保在编译 $\LaTeX$ 时添加 -synctex=1 选项，这样可以实现源代码和 PDF 之间的双向跳转。
+
+在需要双向跳转的情况下，务必保留这个文件。`构建LaTeX项目`下的`清理辅助文件`会保留该文件。
+
+解释部分没啥重复撰写的必要，就再引用一下:
+
+> `latex-workshop.latex.tools`这里面主要配置的就是各种编译方式，我们最常用到的就两种`xelatex`和`bibtex`（注意不是biber），有时候也会用到`pdflatex`。一开始，我一直都无法编译.bib的参考文献，原因就出在编译链使用 的是biber，而非bibtex，所以我就改了。
+>
+>
+> `latex-workshop.latex.recipes`这里面就是所谓的编译链了。我们知道LaTeX生成PDF的原理就是使用编译器进行编译。一般的文件我们只需要使用一次或两次xelatex即可编译成功；而当我们有含.bib的参考文献时，一般的编译链就变成，编译一次xelatex，一次bibtex，两次xelatex，也就是上述编译链中的"xe->bib->xe->xe🔃"。
+
+其实还有编译包括目录的文档的时候也需要两次编译，两次编译期间不要清理辅助文件。以及显然，`latex-workshop.latex.recipes`的每个`recipe`名字可以更改。
+
+- 单击`SyncTeX from cursor`即可正向搜索。
+  {% asset_img cursor.png "正向搜索" %}
+
+- 反向同步的内部查看器：ctrl/cmd +点击(默认)或双击
+  {% asset_img back.png "反向同步" %}
+
+**总之，一般情况下，纯英文tex使用配方：`pdflatex🔃`；中文tex使用配方：`xe->bib->xe->xe🔃`。**
+
+突然想起来，我看了一下我的用户`settings.json`，发现自己vscode下的'/Users/xxx/Library/Application Support/Code/User/settings.json'似乎之前配置过了😅。没事，这个当作全局，上面的当作工作区。要是不想搞全局的用户设置也无妨。（或者说反过来也无妨。看个人软件设置的偏好，喜欢全局还是单个工作区单个设定，自己别搞混就行）
+
+{% spoiler "点击显示代码" %}
+```json
+{"latex-workshop.latex.tools": [	
+    {
+        "name": "pdflatex",
+        "command": "pdflatex",
+        "args": [
+            "-synctex=1",
+            "-interaction=nonstopmode",
+            "-file-line-error",
+            "%DOCFILE%"
+        ]
+    },
+    {
+        "name": "xelatex",
+        "command": "xelatex",
+        "args": [
+            "-synctex=1",
+            "-interaction=nonstopmode",
+            "-file-line-error",
+            "%DOCFILE%"
+        ]
+    },
+    {
+        "name": "bibtex",
+        "command": "bibtex",
+        "args": [
+            "%DOCFILE%"
+        ]
+    }
+],
+"latex-workshop.latex.recipes": [
+    {
+        "name": "xelatex",
+        "tools": [
+            "xelatex"
+        ],
+    },
+    {
+        "name": "pdflatex",
+        "tools": [
+            "pdflatex"
+        ]
+    },
+    {
+        "name": "xe->bib->xe->xe",
+        "tools": [
+            "xelatex",
+            "bibtex",
+            "xelatex",
+            "xelatex"
+        ]
+    },
+    {
+        "name": "pdf->bib->pdf->pdf",
+        "tools": [
+            "pdflatex",
+            "bibtex",
+            "pdflatex",
+            "pdflatex"
+        ]
+    }
+],
+"latex-workshop.latex.clean.fileTypes": [
+    "*.aux",
+    "*.bbl",
+    "*.blg",
+    "*.idx",
+    "*.ind",
+    "*.lof",
+    "*.lot",
+    "*.out",
+    "*.toc",
+    "*.acn",
+    "*.acr",
+    "*.alg",
+    "*.glg",
+    "*.glo",
+    "*.gls",
+    "*.ist",
+    "*.fls",
+    "*.log",
+    "*.fdb_latexmk"
+],
+//tex文件浏览器，可选项为"none" "browser" "tab" "external"
+"latex-workshop.view.pdf.viewer": "tab",
+//自动编译tex文件
+"latex-workshop.latex.autoBuild.run": "onFileChange",
+//显示内容菜单：（1）编译文件；（2）定位游标
+"latex-workshop.showContextMenu": true,
+//显示错误
+"latex-workshop.message.error.show": false,
+//显示警告
+"latex-workshop.message.warning.show": false,
+//从使用的包中自动补全命令和环境
+"latex-workshop.intellisense.package.enabled": true,
+//设置为never，为不清除辅助文件
+"latex-workshop.latex.autoClean.run": "never",
+//设置vscode编译tex文档时的默认编译链
+"latex-workshop.latex.recipe.default": "lastUsed",
+// 用于反向同步的内部查看器的键绑定。ctrl/cmd +点击(默认)或双击
+"latex-workshop.view.pdf.internal.synctex.keybinding": "double-click",
+"dart.flutterSdkPath": "/Users/victor/development/flutter",
+"editor.unicodeHighlight.ambiguousCharacters": false,
+
+}
+```
+{% endspoiler %}
+
+我又看了看，这个原先的全局配置是有些考虑不周的，比如没有双向同步等。这个全局配置还是别看了，直接用工作区的配置文件把这个全局的覆盖掉吧。直接覆盖记得删去
+
+```json
+{
+      "folders": [
+        {
+          "path": "."
+        }
+      ],
+      "settings": {
+        pass
+        
+}
+```
+
+## 其他事项
+
+主要配置就完成了，一些注意事项：
+
+- LaTeX Workshop 默认的编译工具是 latexmk，一般不需要用到。
+
+- `tools` 中使用 `%DOC%` 而非 `%DOCFILE%` 是考虑到支持编译中文路径下的文件。
+
+- 第一个 `recipe` 为默认的编译工具
+
+引文还提到了以下这些，不过我没有应用：
+
+> - 快捷键设置
+>   在 VSCode 界面下按下 F1，键入“keyjson”，选择“打开键盘快捷方式(JSON)”，然后把以下代码放入：
+>
+> ```json
+> {
+>      "key": "alt+s",
+>      "command": "latex-workshop.synctex",
+>      "when": "editorTextFocus && !isMac"
+>  },
+>  {
+>      "key": "alt+b",
+>      "command": "latex-workshop.build",
+>      "when": "editorTextFocus && !isMac"
+>  },
+>  {
+>      "key": "alt+t",
+>      "command": "latex-workshop.kill",
+>      "when": "editorTextFocus && !isMac"
+>  },
+>  {
+>      "key": "alt+e",
+>      "command": "latex-workshop.recipes"
+>  },
+> ```
+>
+>   这段代码的意义是将 Alt+s 绑定到正向搜索，将 Alt+b 绑定到使用默认 recipe 编译，将 Alt+t 绑定到终止编译，将 Alt+e 绑定到选择其他 recipe 编译，可以自行更换为适合自己的快捷键，只需修改“key”那一项即可。
+>
+>  - 其他设置
+>    LaTeX Workshop 默认保存的时候自动编译，如果不喜欢这个设置，可以添加以下代码进入设置区：
+>
+>  ```json
+> "latex-workshop.latex.autoBuild.run": "never",
+>  ```
+>
+>  如果编译出错，插件会弹出两个很烦人的气泡，不喜欢的话可以在设置中添加以下代码：
+>
+>  ```json
+> "latex-workshop.message.error.show": false,
+> "latex-workshop.message.warning.show": false,
+>  ```
+
+## 又及：
+
+### part1：ctex & xeCJK
+
+ctex 和 xeCJK 的主要区别如下：
+
+1. 功能范围：
+
+- xeCJK 是一个基础的中文支持包，主要处理中文字体和标点符号的显示
+- ctex 是一个更全面的中文排版工具集，它在 xeCJK 的基础上提供了更多功能
+
+2. 开箱即用程度：
+
+- xeCJK 需要手动配置字体和其他排版参数
+- ctex 提供了预设的中文排版格式，包括字体配置、版式设置等
+
+3. 具体功能对比：
+
+xeCJK：
+
+```latex
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}  % 必须手动设置字体
+```
+
+- 基础的中文支持
+- 字体设置
+- 标点符号处理
+- 中英文间距调整
+
+ctex：
+
+```latex
+\usepackage[UTF8]{ctex}  % 自动配置大部分设置
+```
+
+- 包含 xeCJK 的所有功能
+- 自动配置中文字体
+- 章节标题的中文格式
+- 中文版式设置（如标点悬挂）
+- 中文数字转换
+- 提供文档类（ctexart、ctexbook 等）
+
+4. 使用场景：
+
+- 如果只需要在英文文档中插入少量中文：用 xeCJK 够用
+- 如果要编写完整的中文文档：建议用 ctex
+
+5. 举例说明：
+   使用 xeCJK：
+
+```latex
+\documentclass{article}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}
+\begin{document}
+第一章 介绍
+这是一个测试文档。
+\end{document}
+```
+
+使用 ctex：
+
+```latex
+\documentclass{ctexart}  % 或者用 \usepackage{ctex}
+\begin{document}
+第一章 介绍
+这是一个测试文档。
+\end{document}
+```
+
+一般建议：
+
+- 对于正式的中文文档，优先使用 ctex，它能处理好大多数中文排版细节
+- 如果遇到特殊需求或者想要更精细的控制，可以使用 xeCJK
+- 在一些简单的场景下，如果 ctex 配置有问题，也可以退而求其次使用 xeCJK
+
+### part2：ctexart & article
+
+`\documentclass[UTF8]{ctexart}` 和 `\documentclass{article}` 有以下主要区别：
+
+1. 字体和中文支持：
+
+- `ctexart`：自动配置中文支持，包含中文字体设置和标点符号处理
+- `article`：默认只支持英文，需要手动添加中文支持包（如 xeCJK 或 ctex）
+
+2. 章节标题格式：
+
+- `ctexart`：使用中文格式的章节标题（如"第一章"）
+- `article`：使用英文格式的章节标题（如"Chapter 1"）
+
+3. 页面布局：
+
+- `ctexart`：采用适合中文排版的页面设置（如行距、段落间距等）
+- `article`：使用西文排版的标准设置
+
+4. 文档结构：
+
+- `ctexart`：比如 `\maketitle` 会生成中文格式的标题页
+- `article`：生成英文格式的标题页
+
+例子：
+
+使用 article：
+
+```latex
+\documentclass{article}
+\usepackage{xeCJK}  % 需要手动添加中文支持
+\setCJKmainfont{Songti SC}
+
+\title{测试文档}
+\author{张三}
+\date{\today}
+
+\begin{document}
+\maketitle
+\section{引言}
+这是一个测试。
+\end{document}
+```
+
+使用 ctexart：
+
+```latex
+\documentclass[UTF8]{ctexart}
+
+\title{测试文档}
+\author{张三}
+\date{\today}
+
+\begin{document}
+\maketitle
+\section{引言}
+这是一个测试。
+\end{document}
+```
+
+所以，对于中文文档：
+
+- 如果是以中文为主的文档，建议使用 `ctexart`
+- 如果是以英文为主、偶尔包含中文的文档，可以使用 `article`
+
+后续会继续完善自己的$\LaTeX$知识库。
+
+又及：也是事情多了，记性差了。一翻找文件夹才发现暑假之前6月就整理过好多$\LaTeX$的配置和要点了，后来只顾着写文本就淡却了，不过一翻，还是记起来了～😌
+
+本文更像是心理历程，初学者直接照此配置可能不太清晰，可以多读读参考链接，就有大概思路了熟悉了。
+
+## 参考文献：
+
+Levitate_.如何优雅的书写LaTeX论文.[https://levitate-qian.github.io/2020/07/21/latex-vscode](https://levitate-qian.github.io/2020/07/21/latex-vscode/)
+
+Marvey.使用VSCode编写LaTeX[EB/OL].https://zhuanlan.zhihu.com/p/38178015
+
+Liam Huang.TeX Live 下载及安装说明.https://liam.page/texlive/
+
+董晟渤.Visual Studio Code配置LaTeX教程.https://dylandong.top/posts/54e5/
+
+CTEX开发小组.一份（不太）简短的$\LaTeX2e$介绍.https://github.com/CTeX-org
+
+韬秧道.MacTeX 配合 Visual Studio Code 进行 LaTeX 写作.https://blog.tauyoung.top/about/
+
+---
+
+## notes_The Python Book_20240418
+
+- **URL**: https://zhoucourier.github.io/posts/notes_the-python-book_20240418/
+- **Published**: 2024-11-30
+
+## 3.Packages and Builtin Functions
+
+- dir(): This function takes in an object and returns the _dir_() of that object giving us the attributes of the object.
+
+```python
+    >>> name = 'Rob'
+    >>> dir(name)
+    ['__add__', '__class__', '__contains__', '__delattr__', '__dir__', '__doc__',
+    '__eq__', '__format__', '__ge__', '__getattribute__', '__getitem__',
+    '__getnewargs__', '__gt__', '__hash__', '__init__', '__init_subclass__',
+    '__iter__', '__le__', '__len__', '__lt__', '__mod__', '__mul__', '__ne__',
+    '__new__', '__reduce__', '__reduce_ex__', '__repr__', '__rmod__',
+    '__rmul__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__',
+    'capitalize', 'casefold', 'center', 'count', 'encode', 'endswith',
+    'expandtabs', 'find', 'format', 'format_map', 'index', 'isalnum', 'isalpha',
+    'isascii', 'isdecimal', 'isdigit', 'isidentifier', 'islower', 'isnumeric',
+    'isprintable', 'isspace', 'istitle', 'isupper', 'join', 'ljust', 'lower',
+    'lstrip', 'maketrans', 'partition', 'replace', 'rfind', 'rindex', 'rjust',
+    'rpartition', 'rsplit', 'rstrip', 'split', 'splitlines', 'startswith',
+    'strip', 'swapcase', 'title', 'translate', 'upper', 'zfill']
+  ```
+  
+  This code demonstrates that in Python, when you use the `dir()` function on a string object, it returns a list of all the attributes and methods of that object. `dir()` is a very useful built-in function for exploring an object's capabilities, or in other words, to see what attributes and methods are available for use on that object.
+  In the example you provided, `name` is a string object with the value 'Rob'. When you call `dir(name)`, you get a list that contains all the methods of the string object, such as `upper()` for converting the string to uppercase, `lower()` for converting the string to lowercase, and `split()` for splitting the string into substrings, among others.
+  Most of these methods are standard for operating on strings, while those with double underscores before and after their names, such as `__add__` and `__len__`, are Python's magic methods (also known as special methods). These methods typically serve special functions; for example, the `__add__` method implements the addition operator `+`, allowing you to concatenate two strings using `+`.
+  This list is very useful for understanding what can be done with Python strings, and it also shows the dynamic nature and flexibility of the Python language. With these methods, you can easily manipulate and work with text data.
+
+## 4.Data Types
+
+- ~~~python
+  <class "str">
+  <class "int">
+  <class "float">
+  +
+  -
+  *
+  /
+~~~
+  
+- real and imaginary parts of complex numbers
+
+  ~~~python
+  >>> x.real
+  >>> x.imag
+  ~~~
+  
+- Integers or floats can be converted into a boolean using the built-in function bool. This treats any value as 0 or 0.0 as False and any other value to be True.
+
+~~~python
+  >>> x
+  True
+  >>> y = bool(0.0) 
+  y
+  False
+  >>> z = bool(-10)
+  >>> z
+  True
+  ~~~
+
+- Surprisingly we can use the operators in this chapter on boolean variables. The key to note is that a value of True is evaluated as 1 and False as 0, so you can see examples of this below.
+
+~~~python
+  >>> x = True 
+  >>> y = False
+  >>> x + y
+  1
+  >>> x - y
+  1
+  >>> x * y
+  0
+  >>> x / y
+  Traceback (most recent call last): File "<stdin>", line 1, in <module>
+  ZeroDivisionError: division by zero >>> x = True
+  >>> y = True
+  >>> x + y
+  2
+  >>> x - y
+  0
+  >>> x + y
+  2
+  >>> x * y
+  1
+  >>> x / y
+  1.0
+  >>> x = False
+  >>> y = False
+  >>> x + y
+  0
+  >>> x - y
+  0
+  >>> x * y
+  0
+  >>> x / y
+  Traceback (most recent call last):
+  File "<stdin>", line 1, in <module> ZeroDivisionError: division by zero
+  ~~~
+
+- create byte, byte arrays and memory view objects
+
+~~~python
+  >>> x = b"Hello World"
+  >>> x
+  b'Hello World'
+  >>> y = bytearray(6)
+  >>> y
+  bytearray(b'\x00\x00\x00\x00\x00\x00') 
+  >>> z = memoryview(bytes(5))
+  >>> z
+  <memory at 0x7fdde6fea348>
+  ~~~
+
+## 5.Operators
+
+- define a variable, assigning the variable
+
+- It is a very subtle difference so you need to be careful with it. A simpler explanation is that == returns True if the variables being compared are equal, whereas is checks whether they are the same.
+
+~~~python
+  
+  >>> a = 1 
+  >>> a is 1 
+  True
+  >>> a == 1 
+  True
+  >>> a = [] 
+  >>> b = [] 
+  >>> a is b 
+  False
+  >>> a == b 
+  True
+  ~~~
+
+  However, they are both lists so using the comparison statement == we return True as they are both empty lists. If we assigned a as a list and b = a we would get the following:
+
+~~~python
+  >>> a = [] 
+  >>> b = a 
+  >>> a is b
+  True
+  ~~~
+
+- ~~~python
+  x/y #division
+  x//y #floor division
+  x%y #modulus
+  x**y #exponentiation
+~~~
+
+## 6.**Dates**
+
+- datetime()
+
+  ~~~python
+  >>> from datetime import daretime timedelta date
+  >>> d1 = datetime(2017, 5, 16, 10, 0, 11)
+  >>> change = timedelta(days=1, hours=2, minutes=10)
+  >>> d2 = date.today()
+  >>> d3 = datetime.datetime.now()
+  ~~~
+
+## 7.Lists
+
+- pop
+
+~~~python
+  >>> stuff.pop() #removes the last item of the list
+  ~~~
+
+- append
+
+~~~python
+  >>> stuff.append(9) #add an element to the end of the list
+  ~~~
+
+- remove
+
+~~~python
+  >>> stuff.remove(9) # by using the attribute remove,remove 9 from the list,specify the name of the item we wanted to remove
+  ~~~
+
+- count
+
+~~~python
+  >>> count_list = [1,1,1,2,3,4,4,5,6,9,9,9] #get the count of in the list
+  >>> count_list.count(1)
+  3
+  >>> count_list.count(4)
+  2
+  ~~~
+
+- reverse
+
+~~~python
+  >>> count_list.reverse() #reverses the elements in a list
+  >>> count_list
+  [9, 9, 9, 6, 5, 4, 4, 3, 2, 1, 1, 1]
+  ~~~
+
+- sort
+
+~~~python
+  >>> count_list.sort() #we can only use the sort method on a list of numeric values
+  >>> count_list
+  [1, 1, 1, 2, 3, 4, 4, 5, 6, 9, 9, 9]
+  ~~~
+
+- len
+
+~~~python
+  >>> len(stuff) #get the length of the list
+  ~~~
+
+- used negative indexing to choose item in a list
+
+~~~python
+  >>> stuff[-1]
+  ~~~
+
+- choose element
+
+~~~python
+  >>> stuff[1:3] #take from the element in index 1 in the list and show up to but not including element in index 3 in the list
+  >>> stuff[1:] #select everything except the first element
+  >>> stuff #select everything,shows the full list
+  >>> new_stuff = stuff[-1:]
+  >>> new_stuff = stuff[:-1]
+  >>> stuff[1:8:2]
+  ~~~
+  
+- boolean
+  
+~~~python
+  >>> 9 in stuff #If the value is in we get back a boolean value True or False.
+  True
+  ~~~
+
+- copy
+  
+~~~python
+  >>> new_stuff = stuff.copy() #take a copy of the list
+  ~~~
+  
+- clear
+
+~~~python
+  >>> stuff.clear() #simply put this method clears the list of all its content
+  >>> stuff
+  []
+  ~~~
+
+- select
+
+~~~python
+  >>> x = range(1,7,2)
+  ~~~
+  
+- obtain the start, stop and step of the range object alongside the count and index
+
+~~~python
+  >>> x = range(7)
+  >>> x = x[1:]
+  >>> x
+  range(1, 7)
+  >>> x.start
+  1
+  >>> x.stop
+  7
+  >>> x.step
+  1
+  >>> x.index(1)
+  0
+  >>> x.count(1)
+  1
+  ~~~
+
+## 8.**Tuples**
+
+You access them in exactly the same way and many things we covered in lists are relevant to tuples, the big difference is tuples can’t be modified.
+
+- ~~~python
+  >>> numbers = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+  >>> numbers
+  (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+~~~
+
+- namely count
+
+  ~~~python
+  >>> new_numbers = (1, 2, 2, 2, 5, 5, 7, 9, 9, 10)
+  >>> new_numbers.count(2)
+  3
+  ~~~
+
+- index
+
+~~~python
+  >>> new_numbers = (1, 2, 2, 2, 5, 5, 7, 9, 9, 10)
+  >>> new_numbers.index(2)
+  1
+  ~~~
+
+## 9.**Dictionaries**
+
+- definition
+
+~~~python
+  >>> personal_details = {}
+  >>> personal_details["first name"] = "Rob"
+  >>> personal_details["surname"] = "Mastrodomenico"
+  >>> personal_details["gender"] = "Male"
+  >>> personal_details["favourite_food"] = "Pizza"
+  >>> personal_details
+  {"first name": "Rob", "favourite_food": "Pizza", "surname": "Mastrodomenico", "gender": "Male"}
+  ~~~
+
+  or
+
+~~~python
+  >>> person_details = dict(first_name="Rob", surname="Mastrodomenico",gender="Male", favourite_food="Pizza")
+  ~~~
+
+  or
+
+~~~python
+  >>> personal_details = {"first name": "Rob", "surname": "Mastrodomenico","gender": "Male", "favourite_food": "Pizza"}
+  ~~~
+
+  or
+
+~~~python
+  >>> personal_details = dict([("first name", "Rob"), ("surname", "Mastrodomenico"), ("gender", "Male"), ("favourite_food", "Pizza")])
+  ~~~
+
+  or
+
+~~~python
+  #using the fromkeys method.
+  >>> x = ('key1', 'key2', 'key3')
+  >>> y = 0
+  >>> res = dict.fromkeys(x, y)
+  >>> res
+  {'key1': 0, 'key2': 0, 'key3': 0}
+  ~~~
+
+- deal with it in a more sophisticated way: use a try except statement.
+
+~~~python
+  >>> personal_details = dict([("first name", "Rob"), ("surname", "Mastrodomenico"),
+  ("gender", "Male"), ("favourite_food", "Pizza")])
+  >>> personal_details
+  {"first name": "Rob", "surname": "Mastrodomenico", "favourite_food": "Pizza",
+  "gender": "Male"}
+  >>> try:
+  ... 		age = personal_details["age"]
+  ... except KeyError:
+  ... 		age = None
+  ...
+  >>> age
+  >>>
+  ~~~
+
+- pop
+
+~~~python
+  >>> personal_details
+  {'first name': 'Rob', 'surname': 'Mastrodomenico', 'gender': 'Male', 'favourite_food':
+   'Pizza'}
+  >>> personal_details.pop('gender')
+  'Male'
+  >>> personal_details
+  {'first name': 'Rob', 'surname': 'Mastrodomenico', 'favourite_food': 'Pizza'}
+  >>> personal_details.popitem()
+  ('favourite_food', 'Pizza')
+  >>> personal_details
+  {'first name': 'Rob', 'surname': 'Mastrodomenico'}
+  ~~~
+
+- del: we pass the dictionary name and key combination to remove that key value pair from the dictionary
+
+~~~python
+  >>> del personal_details['gender']
+  >>> personal_details
+  {'first name': 'Rob', 'surname': 'Mastrodomenico', 'favourite_food': 'Pizza'}
+  ~~~
+
+- Earlier we mentioned how if we assign one list to another the changes are reflected. The same is true for dictionaries.
+
+~~~python
+  >>> his_details = personal_details
+  ~~~
+
+  If we want to take a copy of a dictionary and independently make changes to it we can use the copy method in a similar way that we did with lists.
+
+~~~python
+  >>> his_details = personal_details.copy()
+  ~~~
+
+- clear out all contents of dictionary using the clear method
+
+~~~python
+  >>> personal_details.clear()
+  >>> personal_details
+  {}
+  ~~~
+
+- access all keys and values from a `dictionary` using the following methods
+
+~~~python
+  >>> personal_details.items()
+  dict_items([('first name', 'Rob'), ('surname', 'Mastrodomenico'), ('gender', 'Male'),
+   ('favourite_food', 'Pizza')])
+  >>> personal_details.keys()
+  dict_keys(['first name', 'surname', 'gender', 'favourite_food'])
+  >>> personal_details.values()
+  dict_values(['Rob', 'Mastrodomenico', 'Male', 'Pizza'])
+  ~~~
+
+- The objects that we return can be iterated over and this is covered later when we introduce loops. However if you want to access them like we would a **list** we can cast them as such and access the relevant index positions.
+
+~~~python
+  >>> list(personal_details.items())[0]
+  ('first name', 'Rob')
+  >>> list(personal_details.keys())[-1]
+  'favourite_food'
+  >>> list(personal_details.values())[:-1]
+  ['Rob', 'Mastrodomenico', 'Male']
+  ~~~
+
+## 10.**Sets**
+
+They are also ***unordered*** and cannot be changed.
+
+Here, we can see that ***the ordering of the set doesn’t resemble*** what we put into it.
+
+- create
+
+~~~python
+  #use the curly brackets
+  >>> names = {'Tony','Peter','Natasha','Wanda', 1, 2, 3}
+  >>> names
+  {1, 2, 3, 'Wanda', 'Peter', 'Tony', 'Natasha'}
+  ~~~
+
+  or
+
+~~~python
+  #use the set builtin function
+  >>> names = set(('Tony','Peter','Natasha','Wanda', 1, 2, 3))
+  >>> names
+  {1, 2, 3, 'Wanda', 'Peter', 'Tony', 'Natasha'}
+  >>> names = set(['Tony','Peter','Natasha','Wanda', 1, 2, 3])
+  >>> names
+  {1, 2, 3, 'Natasha', 'Peter', 'Tony', 'Wanda'}
+  ~~~
+
+  or
+
+~~~python
+  #pass in a string using the curly brackets you retain the full string in but when passed in using set the string is split into the individual characters. Again note when the characters are split there is no ordering to them.
+  
+  >>> names = {'Wanda'}
+  >>> names
+  {'Wanda'}
+  >>> names = set('Wanda')
+  >>> names
+  {'n', 'a', 'W', 'd'}
+  ~~~
+
+- notice: add `dic`,` list`,` tuple` and `set` to the `set`
+
+~~~python
+  >>> my_set = {'Tony','Wanda', 1, 2, (1,2,3)}
+  >>> my_set
+  {'Wanda', 1, 2, 'Tony', (1, 2, 3)}
+  ~~~
+
+  The reason we can include the **tuple** over the `dictionary`,` list` and `set` is that the tuple cannot be changed so is supported in a set.
+  
+- We can see if the value is in the `set` by using the following syntax:
+
+~~~python
+   >>> 'Tony' in names True
+   >>> 'Steve' in names False
+  ~~~
+  
+- add
+
+~~~python
+  >>> names.add('Steve')
+  ~~~
+  
+- That aspect of **not having duplicate values** within the set is useful if we want to have a unique representation of values where we could have duplicates. For example, you could imagine a long `list` with lots of repeated values and you just want the unique values within it as we show below.
+
+~~~python
+  >>> days = ['Monday', 'Monday', 'Tuesday', 'Wednesday',
+              'Sunday', 'Sunday']
+  >>> days_set = set(days)
+  >>> days_set
+  {'Monday', 'Wednesday', 'Sunday', 'Tuesday'}
+  ~~~
+
+- operate on multiple sets, obtain the unique value between two sets
+
+~~~python
+  #use the | operator
+  >>> names = {'Tony','Peter','Natasha','Wanda'}
+  >>> names
+  {'Wanda', 'Natasha', 'Peter', 'Tony'}
+  >>> more_names = {'Steve', 'Peter', 'Carol', 'Wanda'}
+  >>> more_names
+  {'Wanda', 'Peter', 'Steve', 'Carol'}
+  >>> names | more_names
+  {'Wanda', 'Peter', 'Tony', 'Carol', 'Steve', 'Natasha'}
+  
+  #use the set method union
+  >>> names.union(more_names)
+  {'Wanda', 'Peter', 'Tony', 'Carol', 'Steve', 'Natasha'}
+  ~~~
+
+  achieve the same result as the list is converted into a set
+
+- Now where we used union and the | operator if we want to find out what values are in all sets we use the `intersection` method or the `&` operator.
+
+~~~python
+  >>> names = {'Tony','Peter','Natasha','Wanda'}
+  >>> more_names = {'Steve', 'Peter', 'Carol', 'Wanda'}
+  >>> names & more_names
+  {'Wanda', 'Peter'}
+  >>> names.intersection(more_names)
+  {'Wanda', 'Peter'}
+  ~~~
+
+  we can add non-sets into the intersection method
+
+- look at the differences between two or more sets, then we can use the `difference` method or the `−` operator
+
+~~~python
+  >>> names - more_names
+  {'Natasha', 'Tony'}
+  >>> names.difference(more_names)
+  {'Natasha', 'Tony'}
+  ~~~
+
+  The manner in which difference is applied for more than one comparison is to **work left to right** so we first look at the difference between names and more_names and then look at the difference between this result and even_more_names.
+
+- use the symmetric_difference method or the `^` operator
+
+~~~python
+  >>> names ^ more_names
+  {'Carol', 'Tony', 'Steve', 'Natasha'}
+  >>> names.symmetric_difference(more_names)
+  {'Carol', 'Tony', 'Steve', 'Natasha'}
+  ~~~
+
+  return back the elements that are **in either set but not in both**, so its like the or method but doesn’t include any common values.
+
+- isdisjoint method
+
+~~~python
+  >>> names.isdisjoint(more_names)
+  False
+  >>> more_names = {'Steve', 'Bruce', 'Carol', 'Sue'}
+  >>> names.isdisjoint(more_names)
+  True
+  ~~~
+
+- issubset
+
+- issuperset
+
+- pop
+
+- remove
+
+- discard
+
+- clear
+
+- update
+
+~~~python
+  >>> names = {'Tony','Peter','Natasha','Wanda'}
+  >>> names
+  {'Wanda', 'Natasha', 'Peter', 'Tony'}
+  >>> more_names = {'Steve', 'Peter', 'Carol', 'Wanda'}
+  >>> more_names
+  {'Steve', 'Peter', 'Carol', 'Wanda'}
+  >>> names | more_names
+  {'Carol', 'Peter', 'Steve', 'Natasha', 'Wanda', 'Tony'}
+  >>> names
+  {'Tony', 'Peter', 'Wanda', 'Natasha'}
+  >>> more_names
+  {'Carol', 'Peter', 'Steve', 'Wanda'}
+  >>> names.update(more_names)
+  >>> names
+  {'Carol', 'Peter', 'Steve', 'Natasha', 'Wanda', 'Tony'}
+  ~~~
+
+  The big difference here is that when you use the `|` operator you don’t change either of the sets, however using the `update` method changes the set that you have used the method for so in this case the `names` set is now the result of `names` `|` `more_names`.
+
+- frozen set
+
+~~~python
+  >>> frozen_names = frozenset({'Tony','Peter','Natasha','Wanda'})
+  >>> frozen_names
+  frozenset({'Tony', 'Peter', 'Wanda', 'Natasha'})
+  >>> frozen_names = frozenset(['Tony','Peter','Natasha','Wanda'])
+  >>> frozen_names
+  frozenset({'Tony', 'Peter', 'Wanda', 'Natasha'})
+  >>> frozen_names = frozenset(('Tony','Peter','Natasha','Wanda'))
+  >>> frozen_names
+  frozenset({'Tony', 'Peter', 'Wanda', 'Natasha'})
+  >>> frozen_names = frozenset('Tony')
+  >>> frozen_names
+  frozenset({'T', 'y', 'n', 'o'})
+  ~~~
+
+  The frozen set is what the tuple is to a list in that it cannot be altered
+
+## 11.**Loops, if, Else, and While**
+
+- if
+
+- else
+
+- elif
+
+- list
+
+~~~python
+  >>> list[0][2]
+  ~~~
+
+- for in
+
+- while
+
+## 12.**Strings**
+
+- use an `escape sequence`
+
+~~~python
+  >>> single_quote_string = 'string with a \' single quote'
+  >>> single_quote_string
+  "string with a ' single quote"
+  ~~~
+
+  We can get away with not using `escape sequences` if we use triple quotes. So we can rewrite the previous using `triple quotes` as follows:
+
+```python
+  >>> single_quote_string = """string with a ' single quote"""
+  >>> single_quote_string
+  "string with a ' single quote"
+  ```
+
+- typing `backslash n` gives us a carriage return in our string. But what if we want forward `slash n` in our string, we can use what is called a `raw string`:
+
+~~~python
+  >>> raw_string = r"This has a \n in it" 
+  >>> raw_string
+  "This has a \\n in it"
+  ~~~
+
+  or
+
+~~~python
+  >>> not_raw_string = "This has a \\n in it" 
+  >>> not_raw_string
+  "This has a \\n in it"
+  ~~~
+
+  In both examples when we show the content of the string it has an extra forward slash but when it is printed this disappears. And yes if you wanted an extra slash in there just use three slashes.
+
+~~~python
+  >>> not_raw_string = "This has a \\\n in it" 
+  >>> not_raw_string
+  "This has a \\\n in it"
+  ~~~
+  
+- select element
+
+- boolean
+
+- put a variable into our string we need only define the position in the string using curly brackets and then using the format method with the arguments passed in they get assigned to the appropriate positions.
+
+~~~python
+  >>> first_name = "Rob"
+  >>> last_name = "Mastrodomenico"
+  >>> name = "First name: {}, Last name: {}".format(first_name, last_name) >>> name
+  "First name: Rob, Last name: Mastrodomenico"
+  ~~~
+
+  We can also give the positions in the curly brackets to where we want the variables assigned, so we could write the following:
+
+~~~python
+	>>> first_name = "Rob"
+  >>> last_name = "Mastrodomenico"
+  >>> name = "First name: {1}, Last name: {0}".format(first_name, last_name) 
+  >>> name
+  >>> "First name: Mastrodomenico, Last name: Rob"
+  ~~~
+	That is wrong but you get the point. We can also define each value as a variable and pass that variable name in the curly brackets.
+~~~python
+	>>> first_name = "Rob"
+  >>> last_name = "Mastrodomenico"
+  >>> name = "First name: {f}, Last name: {l}".format(f=first_name, l=last_name)
+  >>> name
+  "First name: Rob, Last name: Mastrodomenico"
+	~~~
+	
+- convert a string to all uppercase letters and then all lowercase letters
+
+  ~~~python
+  >>> name.lower()
+  "rob mastrodomenico"
+  >>> name.upper()
+  "ROB MASTRODOMENICO"
+  ~~~
+
+- split up strings
+
+~~~python
+  >>> name = "Rob Mastrodomenico"
+  >>> name.split(" ")
+  ["Rob", "Mastrodomenico"]
+  >>> first_name, last_name = name.split(" ")
+  >>> first_name
+  "Rob"
+  >>> last_name
+  "Mastrodomenico"
+  ~~~
+
+- a comma separated string which you may find in a `csv file` can be split into the variables it contains
+
+~~~python
+  >>> match_details = "Manchester United,Arsenal,2,0"
+  >>> match_details
+  "Manchester United,Arsenal,2,0"
+  >>> match_details.split(",")
+  ["Manchester United", "Arsenal", "2", "0"]
+  >>> home_team, away_team = match_details.split(",")[0:2]
+  >>> home_team
+  "Manchester United"
+  >>> away_team
+  "Arsenal"
+  >>> home_goals, away_goals = match_details.split(",")[2:4]
+  >>> home_goals
+  "2"
+  >>> away_goals
+  "0"
+  
+  #replace all the commas with colons
+  >>> match_details = "Manchester United,Arsenal,2,0"
+  >>> match_details
+  "Manchester United,Arsenal,2,0"
+  >>> match_details.replace(",",":")
+  "Manchester United:Arsenal:2:0"
+  ~~~
+
+- apply the **join method** on the string containing just the `comma` and it then creates `a string of the values` in the `list` separated by the string that we applied the method on. 
+
+  This is a very useful method when it comes to **creating strings from lists separated by a common value**.
+
+~~~python
+  >>> details = ['Manchester United', 'Arsenal', '2', '0']
+  >>> match_details = ','.join(details)
+  >>> match_details
+  'Manchester United,Arsenal,2,0'
+  ~~~
+
+- len
+
+## 13.**Regular Expressions**
+
+- package re
+
+- finding all the characters
+
+~~~python
+  >>> import re
+  >>> name = 'Rob Mastrodomenico'
+  >>> x = re.findall("[a-m]", name)
+  >>> x
+  ['b', 'a', 'd', 'm', 'e', 'i', 'c']
+  ~~~
+- find the integer values 0–9 within a sequence  
+~~~python
+  >>> txt = 'Find all numerical values like 1, 2, 3' 
+  >>> x = re.findall("\d", txt)
+  >>> x
+  ['1', '2', '3']
+  ~~~
+  ~~~python
+  >>> x = re.findall("[0-9]", txt)
+  >>> x
+  ['1', '2', '3']
+~~~
+  ~~~python
+  >>> txt = 'Find all numerical values like 1, 2, 3, 3'
+  >>> x = re.findall("[0-9]", txt)
+  >>> x
+  ['1', '2', '3', '3']
+  ~~~
+  ~~~python
+  >>> x = re.findall("\d", txt)
+  >>> x
+  ['1', '2', '3', '3']
+~~~
+-  look for specific patterns
+
+  ~~~python
+  >>> txt = "hello world"
+  >>> x = re.findall("he..o", txt)
+  >>> x
+  ['hello']
+  >>> txt = "hello helpo hesoo" 
+  >>> x = re.findall("he..o", txt)
+  >>> x
+  ['hello', 'helpo', 'hesoo']
+  ~~~
+-  search specifically on the start of the string
+
+~~~python
+  >>> txt ='starts at the end'
+  >>> x = re.findall("^start", txt)
+  >>> x
+  ['start']
+  ~~~
+-  look at the last word in the string by using ending the searched string with the $ sign
+
+~~~python
+  >>> txt = 'the last word is end'
+  >>> x = re.findall("end$", txt)
+  >>> x
+  ['end']
+  ~~~
+-  find the occurrences of ai followed by 0 or more x values
+
+~~~python
+  >>> txt = "The rain in Spain falls mainly in the plain!" 
+  >>> x = re.findall("aix*", txt)
+  >>> x
+  ['ai', 'ai', 'ai', 'ai']
+  ~~~
+-  Expanding on the previous example you can find the number of instances of the string ai followed by one or more x by adding the + symbol. Applying that to the same string as before gives us the result of an empty string as we don’t have aix within it.
+
+~~~python
+  >>> import re
+  >>> txt = "The rain in Spain falls mainly in the plain!" 
+  >>> x = re.findall("aix+", txt)
+  >>> x
+  []
+  ~~~
+-  a specified number of characters, use curly brackets containing the number of instances we are interested in
+
+~~~python
+  >>> txt = 'The cow said moo'
+  >>> x = re.findall("mo{2}", txt)
+  >>> x
+  ['moo']
+  >>> x = re.findall("moo", txt)
+  >>> x
+  ['moo']
+  ~~~
+-  use the | symbol between the two strings, to find one or another value
+
+~~~python
+  >>> txt = "The Avengers are earths mightiest heroes go Avengers" 
+  >>> x = re.findall("Avengers|heroes", txt)
+  >>> x
+  ['Avengers', 'heroes', 'Avengers']
+  ~~~
+-  use special sequences (returns the whitespace)
+
+~~~python
+  >>> txt = "Is there whitespace"
+  >>> x = re.findall("\s", txt)
+  >>> x
+  [' ', ' ']
+  ~~~
+
+-  There are other special sequences that we can use, they are listed as follows:
+  ● \A: This matches if the characters defined are at the beginning of the string "\AIt"
+  ● \b: This matches if the characters defined are at the beginning or at the end of a word
+  "\bain" r"ain\b"
+  ● \B Returns a match where the specified characters are present, but NOT at the beginning
+  (or at the end) of a word (the "r" in the beginning is making sure that the string is being
+  treated as a "raw string") r"\Bain" r"ain\B"
+  ● \d Returns a match where the string contains digits (numbers from 0-9) "\d"
+  ● \D Returns a match where the string DOES NOT contain digits "\D"
+  ● \s Returns a match where the string contains a white space character "\s"
+  ● \S Returns a match where the string DOES NOT contain a white space character "\S"
+  ● \w Returns a match where the string contains any word characters (characters from a
+  to Z, digits from 0-9, and the underscore _ character) "\w"
+  ● \W Returns a match where the string DOES NOT contain any word characters "\W"
+  ● \Z Returns a match if the specified characters are at the end of the string
+
+-  split method
+
+~~~python
+  >>> x = re.split("\s", txt)
+  >>> x
+  ['The', 'rain', 'in', 'Spain']
+  ~~~
+-  specify the number of times we want the split to be done by using the maxsplit argument
+
+~~~python
+  >>> x = re.split("\s", txt, maxsplit=1)
+  >>> x
+  >>> x = re.split("\s", txt, maxsplit=2)
+  >>> x
+  ['The', 'rain', 'in Spain']
+  >>> x = re.split("\s", txt, maxsplit=3)
+  >>> x
+  ['The', 'rain', 'in', 'Spain']
+  ~~~
+-  replace on a string
+
+~~~python
+  >>> x = re.sub("\s", "9", txt)
+  >>> x
+  'The9rain9in9Spain'
+  ~~~
+-  combine
+
+~~~python
+  >>> x = re.sub("\s", "9", txt, 1)
+  >>> x
+  'The9rain in Spain'
+  >>> x = re.sub("\s", "9", txt, 2)
+  >>> x
+  'The9rain9in Spain'
+  >>> x = re.sub("\s", "9", txt, 3)
+  >>> x
+  'The9rain9in9Spain'
+  ~~~
+-  span
+
+~~~python
+  >>> x = re.search("ai", txt)
+  >>> x.span()
+  (5, 7)
+  ~~~
+
+## 14.Dealing with Files
+
+^
+
+## 15.**Functions and Classes**
+
+- define a function called lottery: use the command def followed by the name that you want to give the function
+
+~~~python
+  def lottery(min, max):
+  ~~~
+
+- Classes: can be very powerful objects which allow us to bundle together lots of functions and variables
+
+~~~python
+  >>> class MyClass:
+  ... 		x = 10
+  ...
+  >>> mc = MyClass()
+  >>> mc.x
+  10
+  ~~~
+
+- create an init method using `__init__` this initialiser
+
+~~~python
+  >>> class Lottery:
+  ...    def __init__(self, min=1, max=59, draw_length=7): self.min = min
+  ...        self.max = max
+  ...        self.draw_length = draw_length
+  ...    def lottery(self):
+  ...        #codes
+  ~~~
+
+- in this code, we define the class in the way we did before and call it Lottery. Next, we create an init method using __init__ this initialiser is called when we define the class so we can pass in arguments from here that can be used within the class. Note that we can use the standard defaults but these are then assigned to the class by using the self-dot syntax which allows that value to be part of class and then allowed to be used anywhere within the class. We can create the class in the following example:
+
+```python
+  >>> l = Lottery()
+  >>> l.lottery()
+  >>> l = Lottery(1,49,6)
+  >>> l.lottery()
+  >>> l = Lottery(draw_length=8)
+  >>> l.lottery()
+  ```
+
+- import the package sys and look at the sys.path list
+
+~~~python
+  >>> import sys
+  >>> sys.path
+  ['', '/Users/rob/anaconda3/lib/python37.zip',
+   '/Users/rob/anaconda3/lib/python3.7',
+   '/Users/rob/anaconda3/lib/python3.7/lib-dynload',
+  '/Users/rob/anaconda3/lib/python3.7/site-packages',
+  '/Users/rob/anaconda3/lib/python3.7/site-packages/aeosa']
+  ~~~
+
+  import the contents of the lottery.py file.
+
+  If we create a file called import_lottery.py in the same directory as the lottery.py we can run the Lottery class as follows:
+
+~~~python
+  >>> from lottery import *
+  ~~~
+
+---
+
+## 关于LaTeX尾注
+
+- **URL**: https://zhoucourier.github.io/posts/尾注/
+- **Published**: 2024-11-30
+
+### edition1
+
+要将尾注的数字加上中括号，您可以自定义一个新的脚注命令。这里是一种实现方式：
+
+1. 在文档的导言区（preamble）添加以下代码：
+
+```latex
+\usepackage{etoolbox}
+\renewcommand{\thefootnote}{[\arabic{footnote}]}
+\makeatletter
+\patchcmd{\@makefntext}{%
+  \hss\@makefnmark
+}{%
+  \hss\@makefnmark\enspace
+}{}{}
+\makeatother
+```
+
+2. 然后在正文中使用 `\footnote` 命令时，就会自动在脚注中显示带中括号的数字。
+
+例如：
+
+```latex
+这是一个示例句子\footnote{这是脚注内容}。
+```
+
+这将产生一个带有 "[1]" 样式的脚注。
+
+如果您只想在特定的脚注中使用中括号，而不是全局更改，您可以定义一个新的命令：
+
+```latex
+\newcommand{\bracketfootnote}[1]{\footnote{[\arabic{footnote}] #1}}
+```
+
+然后在需要使用带中括号的脚注时使用此命令：
+
+```latex
+这是一个示例句子\bracketfootnote{这是带中括号的脚注内容}。
+```
+
+这样，您就可以灵活地在带中括号和不带中括号的脚注之间切换了。
+
+### edition2
+
+明白了，您希望能够为尾注指定特定的数字，而不是自动递增的编号。我们可以进一步修改自定义命令来实现这一点。以下是一种可行的方法：
+
+1. 在导言区定义修改后的自定义命令：
+
+```latex
+\usepackage{hyperref}  % 如果需要超链接功能
+
+\newcommand{\myendnote}[2]{%
+    \textsuperscript{[#1]}%
+    \hypertarget{endnote:#1}{}%
+    \expandafter\gdef\csname endnote#1\endcsname{#2}%
+}
+
+\newcommand{\printmyendnotes}{%
+    \begin{enumerate}
+    \foreach \x in {1,...,9} {%
+        \ifcsname endnote\x\endcsname
+            \item[\textsuperscript{[\x]}] \hyperlink{endnote:\x}{}\csname endnote\x\endcsname
+        \fi
+    }
+    \end{enumerate}
+}
+```
+
+2. 在正文中使用时，指定尾注编号：
+
+```latex
+这是一个需要尾注的句子\myendnote{1}{这是第一个尾注内容}。
+这是另一个需要尾注的句子\myendnote{2}{这是第二个尾注内容}。
+这是第三个需要尾注的句子\myendnote{3}{这是第三个尾注内容}。
+```
+
+3. 在文档末尾打印尾注的方式不变：
+
+```latex
+\clearpage  % 或 \newpage
+\section*{尾注}
+\printmyendnotes
+```
+
+这种修改后的方法有以下特点：
+
+1. 您可以为每个尾注指定特定的编号。
+2. 在正文中，尾注编号会以上标的中括号形式显示，例如 [¹]、[²]、[³] 等。
+3. 不会在页面底部显示尾注内容。
+4. 在文档末尾的尾注部分，每个尾注项会按指定的编号排列。
+5. 保留了超链接功能（如果使用了 hyperref 包）。
+
+注意事项：
+
+1. 这个方法允许您使用 1-9 的编号。如果需要更多编号，可以在 `\printmyendnotes` 命令中扩展范围。
+2. 确保不要重复使用相同的编号，否则后面的内容会覆盖前面的。
+3. 您不必按顺序使用编号，可以根据需要跳过某些数字。
+
+如果您想进一步自定义尾注的样式或格式，可以在 `\myendnote` 和 `\printmyendnotes` 命令中进行调整。
+
+### edition3
+
+当然可以。我们可以修改自定义命令，使尾注编号在文中以中括号形式显示。以下是修改后的方法：
+
+1. 在导言区定义修改后的自定义命令：
+
+```latex
+\usepackage{hyperref}  % 如果需要超链接功能
+
+\newcounter{endnotecounter}
+\renewcommand{\theendnotecounter}{\arabic{endnotecounter}}
+
+\newcommand{\myendnote}[1]{%
+    \refstepcounter{endnotecounter}%
+    \textsuperscript{[\theendnotecounter]}%
+    \hypertarget{endnote:\theendnotecounter}{}%
+}
+
+\newcommand{\printmyendnotes}{%
+    \setcounter{endnotecounter}{0}%
+    \begin{enumerate}
+    \foreach \x in {1,...,\value{endnotecounter}} {%
+        \item[\textsuperscript{[\x]}] \hyperlink{endnote:\x}{}
+    }
+    \end{enumerate}
+}
+```
+
+2. 在正文中使用方式不变：
+
+```latex
+这是一个需要尾注的句子\myendnote{这是尾注内容}。
+这是另一个需要尾注的句子\myendnote{这是另一个尾注内容}。
+```
+
+3. 在文档末尾打印尾注的方式也不变：
+
+```latex
+\clearpage  % 或 \newpage
+\section*{尾注}
+\printmyendnotes
+```
+
+这种修改后的方法有以下特点：
+
+1. 在正文中，尾注编号会以上标的中括号形式显示，例如 [¹]、[²] 等。
+2. 不会在页面底部显示尾注内容。
+3. 在文档末尾的尾注部分，每个尾注项也会以中括号形式编号。
+4. 保留了超链接功能（如果使用了 hyperref 包）。
+
+如果您想进一步调整尾注的样式，例如改变中括号的大小或颜色，可以在 `\myendnote` 命令中进行更多自定义。例如：
+
+```latex
+\newcommand{\myendnote}[1]{%
+    \refstepcounter{endnotecounter}%
+    \textsuperscript{\small[\theendnotecounter]}%
+    \hypertarget{endnote:\theendnotecounter}{}%
+}
+```
+
+这会使中括号稍微小一些。您可以根据需要进行更多调整。
+
+---
+
+## encoding
+
+- **URL**: https://zhoucourier.github.io/posts/encoding/
+- **Published**: 2024-09-26
+
+hexo clean
+
+hexo g -d 
+
+hexo s
+
+---
+
+## Hello World
+
+- **URL**: https://zhoucourier.github.io/posts/hello-world/
+- **Published**: 2024-09-26
+
+Welcome to [Hexo](https://hexo.io/)! This is your very first post. Check [documentation](https://hexo.io/docs/) for more info. If you get any problems when using Hexo, you can find the answer in [troubleshooting](https://hexo.io/docs/troubleshooting.html) or you can ask me on [GitHub](https://github.com/hexojs/hexo/issues).
+
+## Quick Start
+
+### Create a new post
+
+``` bash
+$ hexo new "My New Post"
+```
+
+More info: [Writing](https://hexo.io/docs/writing.html)
+
+### Run server
+
+``` bash
+$ hexo server
+```
+
+More info: [Server](https://hexo.io/docs/server.html)
+
+### Generate static files
+
+``` bash
+$ hexo generate
+```
+
+More info: [Generating](https://hexo.io/docs/generating.html)
+
+### Deploy to remote sites
+
+``` bash
+$ hexo deploy
+```
+
+More info: [Deployment](https://hexo.io/docs/one-command-deployment.html)
+
+---
+
+## Mac 安装Node.js 20 后`node -v` 和 `npm -v`找不到的解决方案
+
+- **URL**: https://zhoucourier.github.io/posts/nodejs-installation/
+- **Published**: 2024-09-26
+
+# Mac 安装Node.js 20 后`node -v` 和 `npm -v`找不到的解决方案
+
+根据你提供的信息，我们可以看到 Node.js 20 确实已经成功安装在你的系统上。问题在于它是以 "keg-only" 的方式安装的，这意味着它没有被自动链接到你的系统路径中。让我们按照 Homebrew 的建议来解决这个问题：
+
+1. 首先，让我们将 Node.js 20 添加到你的 PATH 中。在终端中运行以下命令：
+```
+   echo 'export PATH="/opt/homebrew/opt/node@20/bin:$PATH"' >> ~/.zshrc
+   ```
+
+   这会将必要的路径添加到你的 zsh 配置文件中。
+
+2. 然后，重新加载你的 zsh 配置文件：
+
+   ```
+   source ~/.zshrc
+   ```
+
+3. 现在，尝试再次运行 `node -v` 和 `npm -v`。它们应该能正常工作了。
+
+如果你在未来需要编译依赖 Node.js 的软件，你可能还需要设置以下环境变量。你可以将这些也添加到你的 `~/.zshrc` 文件中：
+```
+echo 'export LDFLAGS="-L/opt/homebrew/opt/node@20/lib"' >> ~/.zshrc
+echo 'export CPPFLAGS="-I/opt/homebrew/opt/node@20/include"' >> ~/.zshrc
+```
+
+然后再次运行 `source ~/.zshrc` 来使这些更改生效。
+
+如果在执行这些步骤后仍然遇到问题，你可以尝试强制链接 Node.js：
+
+```
+brew link --force node@20
+```
+
+这应该能解决你的问题。如果还有任何疑问或者这些步骤不起作用，请告诉我，我会很乐意继续帮助你。
+
+$$
+E=mc^2
+$$
+
+{% mermaid %}
+gantt
+dateFormat  YYYY-MM-DD
+title Adding GANTT diagram to mermaid
+
+section A section
+Completed task            :done,    des1, 2014-01-06,2014-01-08
+Active task               :active,  des2, 2014-01-09, 3d
+Future task               :         des3, after des2, 5d
+Future task2               :         des4, after des3, 5d
+{% endmermaid %}
+
+```mermaid
+classDiagram
+Class01 <|-- AveryLongClass : Cool
+Class03 *-- Class04
+Class05 o-- Class06
+Class07 .. Class08
+Class09 --> C2 : Where am i?
+Class09 --* C3
+Class09 --|> Class07
+Class07 : equals()
+Class07 : Object[] elementData
+Class01 : size()
+Class01 : int chimp
+Class01 : int gorilla
+Class08 <--> C2: Cool label

@@ -1,0 +1,3141 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Victor&apos;s blog</title><description>a site to share moments and soughts~</description><link>https://zhoucourier.github.io/</link><language>zh_CN</language><item><title>Jupyter Notebook &amp; Jupyter Lab 全方位配置使用指南</title><link>https://zhoucourier.github.io/posts/jupyter-notebook--jupyter-lab-%E5%85%A8%E6%96%B9%E4%BD%8D%E9%85%8D%E7%BD%AE%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/</link><guid isPermaLink="true">https://zhoucourier.github.io/posts/jupyter-notebook--jupyter-lab-%E5%85%A8%E6%96%B9%E4%BD%8D%E9%85%8D%E7%BD%AE%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/</guid><pubDate>Tue, 04 Feb 2025 00:00:00 GMT</pubDate><content:encoded>&lt;h1&gt;Jupyter Notebook &amp;amp; Jupyter Lab 全方位配置使用指南&lt;/h1&gt;
+&lt;hr /&gt;
+&lt;h2&gt;一、环境准备与核心安装&lt;/h2&gt;
+&lt;h3&gt;1.1 Anaconda 集成环境（推荐首选）&lt;/h3&gt;
+&lt;h4&gt;1.1.1 Anaconda 安装全流程&lt;/h4&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;Windows&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;访问 &lt;a href=&quot;https://www.anaconda.com/products/distribution&quot;&gt;Anaconda 官网&lt;/a&gt; 下载 &lt;code&gt;.exe&lt;/code&gt; 安装包&lt;/li&gt;
+&lt;li&gt;双击安装时务必勾选 &lt;strong&gt;&quot;Add Anaconda3 to my PATH environment variable&quot;&lt;/strong&gt;（环境变量自动配置）&lt;/li&gt;
+&lt;li&gt;安装完成后验证：&lt;pre&gt;&lt;code&gt;conda --version
+jupyter --version
+&lt;/code&gt;&lt;/pre&gt;
+&lt;img src=&quot;https://docs.anaconda.com/_images/win-install-options.png&quot; alt=&quot;Anaconda安装界面截图&quot; /&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;macOS/Linux&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# 下载安装脚本
+wget https://repo.anaconda.com/archive/Anaconda3-2023.03-Linux-x86_64.sh
+# 运行安装（全程回车+输入yes）
+bash Anaconda3-2023.03-Linux-x86_64.sh
+# 激活环境
+source ~/.bashrc
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4&gt;1.1.2 Anaconda Navigator 图形化启动&lt;/h4&gt;
+&lt;ul&gt;
+&lt;li&gt;打开应用列表中的 &lt;strong&gt;Anaconda Navigator&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;点击 &lt;strong&gt;Jupyter Notebook/Lab&lt;/strong&gt; 的 &quot;Launch&quot; 按钮&lt;br /&gt;
+&lt;img src=&quot;https://docs.anaconda.com/_images/nav-launch-jupyterlab.png&quot; alt=&quot;Navigator界面&quot; /&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;1.2 独立安装 Jupyter（非Anaconda用户）&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;# 创建专用环境（避免污染base环境）
+conda create -n jupyter_env python=3.9
+conda activate jupyter_env
+# 核心组件安装
+conda install -c conda-forge jupyterlab notebook
+# 验证安装
+jupyter lab --version  # 应显示 3.x 以上版本
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2&gt;二、Jupyter 核心配置详解&lt;/h2&gt;
+&lt;h3&gt;2.1 配置文件深度定制&lt;/h3&gt;
+&lt;p&gt;生成配置文件并修改：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;jupyter notebook --generate-config
+jupyter lab --generate-config
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;编辑 &lt;code&gt;~/.jupyter/jupyter_notebook_config.py&lt;/code&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# 安全增强配置
+c.NotebookApp.password = &apos;sha1:your_hashed_password&apos;  # 通过jupyter notebook password生成
+c.NotebookApp.certfile = &apos;/path/to/your/cert.pem&apos;     # HTTPS加密
+c.NotebookApp.keyfile = &apos;/path/to/your/key.pem&apos;
+
+# 工作目录设置
+c.NotebookApp.notebook_dir = &apos;/projects&apos;  # 默认工作路径
+
+# 高级设置
+c.ContentsManager.allow_hidden = True     # 显示隐藏文件
+c.FileContentsManager.delete_to_trash = False  # 彻底删除文件
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;2.2 多环境内核管理&lt;/h3&gt;
+&lt;h4&gt;2.2.1 将Conda环境添加为Jupyter内核&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;conda create -n data_science python=3.8 pandas numpy  # 创建新环境
+conda activate data_science
+conda install ipykernel  # 必须安装的核心组件
+python -m ipykernel install --user --name data_science --display-name &quot;Python 3.8 (Data Science)&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;2.2.2 内核管理命令大全&lt;/h4&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;操作&lt;/th&gt;
+&lt;th&gt;命令&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;查看所有内核&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;jupyter kernelspec list&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;删除指定内核&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;jupyter kernelspec remove kernel_name&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;更新内核显示名&lt;/td&gt;
+&lt;td&gt;修改 &lt;code&gt;/usr/local/share/jupyter/kernels/kernel_name/kernel.json&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;img src=&quot;https://miro.medium.com/max/1400/1*Hh8WTW3aKv9t3_3vG5J9XQ.png&quot; alt=&quot;内核选择界面&quot; /&gt;&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2&gt;三、Jupyter 高级使用技巧&lt;/h2&gt;
+&lt;h3&gt;3.1 单元格多输出展示&lt;/h3&gt;
+&lt;h4&gt;方法一：交互式Shell模式&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;from IPython.core.interactiveshell import InteractiveShell
+InteractiveShell.ast_node_interactivity = &quot;all&quot;  # 自动显示所有表达式结果
+
+x = 10
+y = 20
+x + y  # 自动显示
+y / x  # 自动显示
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;方法二：显式Display调用&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;from IPython.display import display
+
+display(&quot;第一次输出&quot;)
+print(&quot;第二次输出&quot;)
+display(plt.plot([1,2,3]))  # 显示图表
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;3.2 效率提升技巧&lt;/h3&gt;
+&lt;h4&gt;3.2.1 魔法命令大全&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;%load_ext autoreload    # 自动重载模块
+%autoreload 2           # 每次执行都重载
+
+%%time
+# 计算代码块执行时间
+import time
+time.sleep(2)
+
+%debug  # 进入调试器（在报错后立即使用）
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;3.2.2 文件操作快捷方式&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;!ls -l  # 直接执行Shell命令
+files = !ls *.ipynb  # 捕获命令输出到变量
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2&gt;四、Jupyter Lab 深度扩展&lt;/h2&gt;
+&lt;h3&gt;4.1 必装扩展推荐&lt;/h3&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;扩展名称&lt;/th&gt;
+&lt;th&gt;功能&lt;/th&gt;
+&lt;th&gt;安装命令&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;jupyterlab-lsp&lt;/td&gt;
+&lt;td&gt;智能代码补全&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;conda install -c conda-forge jupyterlab-lsp&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;jupyterlab-git&lt;/td&gt;
+&lt;td&gt;版本控制集成&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;conda install -c conda-forge jupyterlab-git&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;jupyterlab-drawio&lt;/td&gt;
+&lt;td&gt;流程图绘制&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;conda install -c conda-forge jupyterlab-drawio&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;jupyterlab-toc&lt;/td&gt;
+&lt;td&gt;目录生成器&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;conda install -c conda-forge jupyterlab-toc&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;4.2 扩展管理全流程&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;安装Node.js（扩展运行依赖）：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;conda install -c conda-forge nodejs
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;通过界面管理：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;打开左侧扩展面板（拼图图标）&lt;/li&gt;
+&lt;li&gt;搜索 → 安装 → 启用&lt;br /&gt;
+&lt;img src=&quot;https://jupyterlab.readthedocs.io/en/stable/_images/extensions.png&quot; alt=&quot;扩展管理界面&quot; /&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;命令行维护：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;jupyter labextension list          # 查看已安装扩展
+jupyter labextension update --all  # 批量更新
+jupyter lab clean                  # 清理无效扩展
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2&gt;五、实战问题解决方案&lt;/h2&gt;
+&lt;h3&gt;5.1 常见报错处理&lt;/h3&gt;
+&lt;h4&gt;问题：启动时提示 &quot;Port 8888 is already in use&quot;&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;# 查找占用进程
+lsof -i :8888
+# 终止进程
+kill -9 PID
+# 或指定新端口
+jupyter lab --port 8889
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;问题：扩展安装后不显示&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;# 重建前端
+jupyter lab build
+# 检查兼容性
+jupyter labextension check
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;5.2 性能优化方案&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;# 在Notebook开头添加：
+import numpy as np
+from numba import jit
+
+@jit(nopython=True)
+def fast_math(x):
+    return x * np.sin(x) ** 2
+
+%config Completer.use_jedi = False  # 禁用Jedi提升补全速度
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2&gt;六、学习资源推荐&lt;/h2&gt;
+&lt;h3&gt;6.1 官方文档&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://jupyterlab.readthedocs.io/en/stable/&quot;&gt;JupyterLab 官方文档&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://ipython.readthedocs.io/en/stable/interactive/magics.html&quot;&gt;IPython 魔法命令大全&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;6.2 视频教程&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.youtube.com/watch?v=7wfPqAyYADY&quot;&gt;JupyterLab 完整工作流&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.datacamp.com/tutorial/jupyter-notebook-tutorial&quot;&gt;数据科学实战案例&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2&gt;附录：快速参考表&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;操作场景&lt;/th&gt;
+&lt;th&gt;快捷键&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;新建Notebook&lt;/td&gt;
+&lt;td&gt;Ctrl/Cmd + N&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;切换单元格模式&lt;/td&gt;
+&lt;td&gt;M → Markdown / Y → Code&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;合并单元格&lt;/td&gt;
+&lt;td&gt;Shift + M&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;搜索命令&lt;/td&gt;
+&lt;td&gt;Ctrl/Cmd + Shift + C&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;查看函数文档&lt;/td&gt;
+&lt;td&gt;Shift + Tab&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;分屏显示&lt;/td&gt;
+&lt;td&gt;: 拖动标签页到编辑区域&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;img src=&quot;https://jupyterlab.readthedocs.io/en/stable/_images/interface.png&quot; alt=&quot;Jupyter Lab界面标注图&quot; /&gt;&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;通过本指南，您将能够：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;🚀 快速搭建企业级Jupyter环境&lt;/li&gt;
+&lt;li&gt;🔄 灵活管理多版本Python环境&lt;/li&gt;
+&lt;li&gt;🛠️ 定制个性化开发界面&lt;/li&gt;
+&lt;li&gt;💡 掌握高效数据分析技巧&lt;/li&gt;
+&lt;li&gt;⚡ 解决90%以上常见问题&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;建议将本文档作为日常参考手册，遇到具体问题时使用Ctrl+F快速定位解决方案。下一步可尝试将配置导出为Docker镜像，实现环境的一键部署。&lt;/p&gt;
+</content:encoded></item><item><title>Python虚拟环境配置与使用教程deepseek</title><link>https://zhoucourier.github.io/posts/python%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%95%99%E7%A8%8B/</link><guid isPermaLink="true">https://zhoucourier.github.io/posts/python%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%95%99%E7%A8%8B/</guid><pubDate>Sun, 02 Feb 2025 00:00:00 GMT</pubDate><content:encoded>&lt;h1&gt;Python虚拟环境配置与使用教程deepseek&lt;/h1&gt;
+&lt;hr /&gt;
+&lt;h2&gt;写给零基础新手的开篇指南&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;想象这样一个场景&lt;/strong&gt;：你在厨房准备两桌宴席，一桌需要川菜麻辣口味，另一桌需要粤菜清淡口味。如果所有调料都混在同一个调料盒里，会发生什么？Python开发中的&lt;strong&gt;虚拟环境&lt;/strong&gt;，就是帮你把不同项目的&quot;调料&quot;分开存放的智能工具箱。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2&gt;一、为什么需要虚拟环境？(超详细解析)&lt;/h2&gt;
+&lt;h3&gt;1.1 现实中的血泪教训&lt;/h3&gt;
+&lt;p&gt;假设你同时开发两个项目：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;项目A&lt;/strong&gt;：使用Django 2.2开发的老系统&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;项目B&lt;/strong&gt;：使用Django 4.0开发的新项目&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;如果全局安装Django 4.0，运行项目A时会出现：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;ImportError: cannot import name &apos;url&apos; from &apos;django.urls&apos;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这就是典型的版本冲突！虚拟环境就像给每个项目单独配的&lt;strong&gt;隔离工作间&lt;/strong&gt;，彻底解决这类问题。&lt;/p&gt;
+&lt;h3&gt;1.2 四大核心价值&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;隔离性&lt;/strong&gt;：每个项目拥有独立的Python解释器和依赖库&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;可移植性&lt;/strong&gt;：通过依赖清单文件轻松复现环境&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;安全性&lt;/strong&gt;：避免因权限问题误操作系统级包&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;整洁性&lt;/strong&gt;：保持开发机Python环境干净清爽&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3&gt;1.3 什么时候必须用？&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;同时维护多个Python项目&lt;/li&gt;
+&lt;li&gt;需要测试不同版本库的兼容性&lt;/li&gt;
+&lt;li&gt;团队协作开发时统一环境&lt;/li&gt;
+&lt;li&gt;部署到服务器前进行环境预配置&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2&gt;二、内置venv环境配置（手把手教学）&lt;/h2&gt;
+&lt;h3&gt;2.1 创建虚拟环境（含原理图解）&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;操作步骤&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# Windows系统
+python -m venv my_project_env
+
+# macOS/Linux系统
+python3 -m venv my_project_env
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;关键文件结构&lt;/strong&gt;（创建后自动生成）：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;my_project_env/
+├── bin/            # 环境核心组件
+│   ├── python      # 专属Python解释器
+│   └── activate    # 环境激活脚本
+├── lib/            # 第三方库安装目录
+└── include/        # C头文件存放处
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;2.2 激活环境的三种姿势&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Windows系统&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# PowerShell用户
+.\my_project_env\Scripts\Activate.ps1
+
+# 传统CMD用户
+my_project_env\Scripts\activate.bat
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;macOS/Linux系统&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;source my_project_env/bin/activate
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;激活成功标志&lt;/strong&gt;：命令行提示符前出现环境名称&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;(my_project_env) user@host:~$ 
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;2.3 包管理的黄金法则&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;# 安装指定版本包（示例）
+pip install django==3.2.18
+
+# 查看已安装包
+pip list
+
+# 生成依赖清单（重要！）
+pip freeze &amp;gt; requirements.txt
+
+# 根据清单安装依赖（团队协作必备）
+pip install -r requirements.txt
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;注意事项&lt;/strong&gt;：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;永远不要在激活的环境中使用&lt;code&gt;sudo pip install&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;每次安装新包后及时更新requirements.txt&lt;/li&gt;
+&lt;li&gt;遇到安装错误时先升级pip：&lt;code&gt;python -m pip install --upgrade pip&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;2.4 环境退出与删除&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;# 退出当前环境
+deactivate
+
+# 删除环境（谨慎操作！）
+# Windows
+rmdir /s /q my_project_env
+
+# macOS/Linux
+rm -rf my_project_env
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2&gt;三、Conda环境管理（科研开发首选）&lt;/h2&gt;
+&lt;h3&gt;3.1 Conda vs venv 核心差异&lt;/h3&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;特性&lt;/th&gt;
+&lt;th&gt;venv&lt;/th&gt;
+&lt;th&gt;Conda&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;管理对象&lt;/td&gt;
+&lt;td&gt;仅Python包&lt;/td&gt;
+&lt;td&gt;任意软件包&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Python版本管理&lt;/td&gt;
+&lt;td&gt;不支持&lt;/td&gt;
+&lt;td&gt;完美支持&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;依赖解析&lt;/td&gt;
+&lt;td&gt;基础级&lt;/td&gt;
+&lt;td&gt;智能级&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;适用场景&lt;/td&gt;
+&lt;td&gt;纯Python项目&lt;/td&gt;
+&lt;td&gt;数据科学/跨语言&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3&gt;3.2 Conda安装指南&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;访问&lt;a href=&quot;https://docs.conda.io/en/latest/miniconda.html&quot;&gt;Miniconda官网&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;选择对应系统的安装包（推荐Python 3.9版本）&lt;/li&gt;
+&lt;li&gt;安装时务必勾选&quot;Add to PATH&quot;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;strong&gt;验证安装成功&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;conda --version
+# 应输出类似：conda 23.3.1
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;3.3 Conda环境全流程操作&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;创建指定Python版本的环境&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;conda create -n data_analysis python=3.9
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;激活环境&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;conda activate data_analysis
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;混合安装方式&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;conda install numpy   # 通过conda安装科学计算包
+pip install requests  # 通过pip安装纯Python包
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;环境克隆与迁移&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# 克隆环境
+conda create --name new_env --clone old_env
+
+# 导出环境配置
+conda env export &amp;gt; environment.yml
+
+# 根据yml文件创建环境
+conda env create -f environment.yml
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2&gt;四、避坑指南（新手常见问题）&lt;/h2&gt;
+&lt;h3&gt;4.1 环境激活失败排查&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;症状&lt;/strong&gt;：执行activate后无环境提示&lt;br /&gt;
+&lt;strong&gt;解决方案&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;检查路径是否正确（大小写敏感！）&lt;/li&gt;
+&lt;li&gt;Windows系统需以管理员身份运行PowerShell&lt;/li&gt;
+&lt;li&gt;执行策略问题处理：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;4.2 环境位置选择原则&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;方案一&lt;/strong&gt;：全局统一存放（推荐）&lt;br /&gt;
+&lt;code&gt;~/venvs/project_name_env&lt;/code&gt;&lt;br /&gt;
+优点：便于管理，不与项目文件混在一起&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;方案二&lt;/strong&gt;：项目内嵌存放&lt;br /&gt;
+&lt;code&gt;project_root/.venv&lt;/code&gt;&lt;br /&gt;
+优点：与项目绑定紧密，需添加&lt;code&gt;.gitignore&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;4.3 环境损坏修复技巧&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;venv环境&lt;/strong&gt;：直接删除重建最快&lt;br /&gt;
+&lt;strong&gt;Conda环境&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;conda clean --all      # 清理缓存
+conda update --all     # 更新所有包
+conda install --revision 0  # 回滚到初始状态
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2&gt;五、高手进阶路线&lt;/h2&gt;
+&lt;h3&gt;5.1 虚拟环境优化技巧&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;加速pip安装&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# 使用清华镜像源
+pip install -i https://pypi.tuna.tsinghua.edu.cn/simple package_name
+
+# 生成永久配置
+pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;Conda换源方法&lt;/strong&gt;：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+conda config --set show_channel_urls yes
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;5.2 IDE整合指南&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;VSCode配置&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;按&lt;code&gt;Ctrl+Shift+P&lt;/code&gt;打开命令面板&lt;/li&gt;
+&lt;li&gt;搜索&quot;Python: Select Interpreter&quot;&lt;/li&gt;
+&lt;li&gt;选择虚拟环境中的python.exe路径&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;strong&gt;PyCharm配置&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;打开File &amp;gt; Settings &amp;gt; Project: xxx &amp;gt; Python Interpreter&lt;/li&gt;
+&lt;li&gt;点击齿轮图标选择&quot;Add&quot;&lt;/li&gt;
+&lt;li&gt;选择Existing environment并指向venv目录&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2&gt;六、知识拓展资源&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/library/venv.html&quot;&gt;官方venv文档&lt;/a&gt; - Python标准环境管理工具手册&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.conda.io/projects/conda/en/latest/user-guide/cheatsheet.html&quot;&gt;Conda备忘单&lt;/a&gt; - 常用命令速查表&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://packaging.python.org/en/latest/&quot;&gt;Python打包指南&lt;/a&gt; - 项目发布必备知识&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;strong&gt;实战练习&lt;/strong&gt;：尝试为一个Django项目和一个机器学习项目分别创建环境，安装以下依赖：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;# Django项目
+django==3.2.18
+psycopg2-binary==2.9.5
+
+# 机器学习项目
+numpy==1.23.5
+pandas==1.5.3
+scikit-learn==1.2.2
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;strong&gt;最后提醒&lt;/strong&gt;：每次开始新项目时，养成&lt;code&gt;创建环境 → 激活环境 → 安装依赖&lt;/code&gt;的条件反射，这将为你避免90%的环境问题！&lt;/p&gt;
+&lt;h1&gt;补充&lt;/h1&gt;
+&lt;p&gt;（由于技术原因，联网搜索暂不可用）&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2&gt;写给零基础新手的开篇指南&lt;/h2&gt;
+&lt;p&gt;![虚拟环境工作原理示意图]独立房间，拥有专属的Python解释器和软件包仓库）&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;先看一个生活案例&lt;/strong&gt;：你家的工具箱如果所有工具都混在一起，找螺丝刀时需要翻遍整个箱子。Python开发中的&lt;strong&gt;虚拟环境&lt;/strong&gt;，就是给每个项目单独配置的工具抽屉，需要什么工具随时取用，互不干扰。&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2&gt;一、虚拟环境核心原理（深度解析）&lt;/h2&gt;
+&lt;h3&gt;1.1 环境隔离三要素&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Python解释器隔离&lt;/strong&gt;：每个环境有独立的Python版本&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;库存储隔离&lt;/strong&gt;：第三方包安装在环境专属目录&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;路径优先级调整&lt;/strong&gt;：激活环境后优先使用环境内命令&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;1.2 虚拟环境文件结构解剖&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;myenv/                  # 环境根目录
+├── bin/                # 核心命令目录（Linux/macOS）
+│   ├── python         # 专属Python解释器
+│   ├── pip            # 环境专属pip
+│   └── activate       # 激活脚本
+├── Scripts/            # Windows专用命令目录
+│   ├── activate.bat   # CMD激活脚本
+│   └── activate.ps1   # PowerShell激活脚本
+├── lib/                # 库存储目录
+│   └── python3.9/     # 对应Python版本
+│       └── site-packages/  # 第三方包安装位置
+└── pyvenv.cfg         # 环境配置文件
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2&gt;二、Anaconda/Miniconda 专题详解&lt;/h2&gt;
+&lt;h3&gt;2.1 发行版对比选择指南&lt;/h3&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;特性&lt;/th&gt;
+&lt;th&gt;Miniconda&lt;/th&gt;
+&lt;th&gt;Anaconda&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;安装包大小&lt;/td&gt;
+&lt;td&gt;~50MB&lt;/td&gt;
+&lt;td&gt;~3GB&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;预装包数量&lt;/td&gt;
+&lt;td&gt;仅conda+python&lt;/td&gt;
+&lt;td&gt;1500+数据科学包&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;适用场景&lt;/td&gt;
+&lt;td&gt;自定义环境开发&lt;/td&gt;
+&lt;td&gt;即开即用数据科学&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;磁盘占用&lt;/td&gt;
+&lt;td&gt;灵活可控&lt;/td&gt;
+&lt;td&gt;默认占用10GB+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;推荐用户&lt;/td&gt;
+&lt;td&gt;开发者/进阶用户&lt;/td&gt;
+&lt;td&gt;数据分析新手&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;选择建议&lt;/strong&gt;：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;开发机器学习项目优先选Miniconda&lt;/li&gt;
+&lt;li&gt;教学/快速原型开发可用Anaconda&lt;/li&gt;
+&lt;li&gt;服务器环境务必选择Miniconda&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;2.2 Windows系统安装全流程&lt;/h3&gt;
+&lt;h4&gt;2.2.1 安装前准备&lt;/h4&gt;
+&lt;ol&gt;
+&lt;li&gt;访问&lt;a href=&quot;https://docs.conda.io/en/latest/miniconda.html&quot;&gt;Miniconda下载页&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;选择对应版本：
+&lt;ul&gt;
+&lt;li&gt;Python 3.9（兼容性最佳）&lt;/li&gt;
+&lt;li&gt;64位安装程序（除非使用32位系统）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;右键安装程序选择&quot;以管理员身份运行&quot;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h4&gt;2.2.2 安装过程关键步骤&lt;/h4&gt;
+&lt;p&gt;&lt;img src=&quot;https://docs.conda.io/en/latest/_images/win-install-options.png&quot; alt=&quot;conda安装界面&quot; /&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;安装类型选择：
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Just Me&lt;/strong&gt;（单用户）或&lt;strong&gt;All Users&lt;/strong&gt;（需管理员权限）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;安装路径：
+&lt;ul&gt;
+&lt;li&gt;建议默认路径 &lt;code&gt;C:\Users\&amp;lt;用户名&amp;gt;\Miniconda3&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;避免包含空格或中文的路径&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;高级选项：
+&lt;ul&gt;
+&lt;li&gt;✅ Add Miniconda3 to my PATH environment variable&lt;/li&gt;
+&lt;li&gt;✅ Register Miniconda3 as my default Python 3.9&lt;/li&gt;
+&lt;li&gt;（⚠️ 老版本Python用户需谨慎勾选）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h4&gt;2.2.3 环境变量配置（补救方案）&lt;/h4&gt;
+&lt;p&gt;若安装时未勾选PATH配置，手动添加：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;打开系统属性 → 高级 → 环境变量&lt;/li&gt;
+&lt;li&gt;在用户变量Path中添加：&lt;pre&gt;&lt;code&gt;C:\Users\&amp;lt;用户名&amp;gt;\Miniconda3
+C:\Users\&amp;lt;用户名&amp;gt;\Miniconda3\Scripts
+C:\Users\&amp;lt;用户名&amp;gt;\Miniconda3\Library\bin
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;验证配置：&lt;pre&gt;&lt;code&gt;conda --version
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3&gt;2.3 Conda核心操作手册&lt;/h3&gt;
+&lt;h4&gt;创建环境进阶技巧&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;# 创建指定Python版本的环境
+conda create -n py39 python=3.9
+
+# 创建包含基础科学计算包的环境
+conda create -n datascience python=3.9 numpy pandas matplotlib
+
+# 克隆现有环境
+conda create --name clone_env --clone original_env
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;环境迁移完整方案&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;# 导出精确环境配置（包含渠道信息）
+conda env export &amp;gt; environment.yml
+
+# 根据yml文件重建环境
+conda env create -f environment.yml
+
+# 跨平台迁移技巧（Windows→Linux）
+conda env export | grep -v &quot;^prefix: &quot; &amp;gt; environment.yml
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;2.4 安装后管理指南&lt;/h3&gt;
+&lt;h4&gt;存储位置管理&lt;/h4&gt;
+&lt;ul&gt;
+&lt;li&gt;默认环境存储路径：&lt;pre&gt;&lt;code&gt;C:\Users\&amp;lt;用户名&amp;gt;\Miniconda3\envs\   # Windows
+~/miniconda3/envs/                # Linux/macOS
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;修改默认环境路径：&lt;pre&gt;&lt;code&gt;conda config --add envs_dirs /new/path
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4&gt;磁盘空间清理&lt;/h4&gt;
+&lt;pre&gt;&lt;code&gt;# 删除无用安装包缓存
+conda clean --all
+
+# 查看各环境占用空间
+conda env list --verbose
+
+# 彻底卸载环境
+conda remove --name env_name --all
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h4&gt;完全卸载Conda&lt;/h4&gt;
+&lt;ol&gt;
+&lt;li&gt;删除安装目录（如 &lt;code&gt;C:\Miniconda3&lt;/code&gt;）&lt;/li&gt;
+&lt;li&gt;清理环境变量PATH中的conda相关路径&lt;/li&gt;
+&lt;li&gt;删除以下隐藏配置文件：
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;C:\Users\&amp;lt;用户名&amp;gt;\.condarc&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;C:\Users\&amp;lt;用户名&amp;gt;\.conda\&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2&gt;三、避坑大全（含解决方案）&lt;/h2&gt;
+&lt;h3&gt;3.1 环境激活异常处理&lt;/h3&gt;
+&lt;h4&gt;症状：&apos;conda&apos; 不是内部或外部命令&lt;/h4&gt;
+&lt;p&gt;&lt;strong&gt;解决方案&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;检查环境变量PATH是否包含conda路径&lt;/li&gt;
+&lt;li&gt;尝试在Anaconda Prompt中执行命令&lt;/li&gt;
+&lt;li&gt;重新运行安装程序的&quot;Repair&quot;功能&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h4&gt;症状：无法加载Activate.ps1脚本&lt;/h4&gt;
+&lt;p&gt;&lt;strong&gt;解决方案&lt;/strong&gt;（PowerShell）：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;3.2 多版本Python管理策略&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;# 查看所有Python版本
+conda search python
+
+# 创建不同版本环境
+conda create -n py27 python=2.7
+conda create -n py310 python=3.10
+
+# 切换全局默认Python
+conda install python=3.10
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;3.3 混合使用conda与pip原则&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;优先使用conda安装基础包&lt;/li&gt;
+&lt;li&gt;pip安装conda仓库没有的包&lt;/li&gt;
+&lt;li&gt;安装顺序：conda → pip → conda&lt;/li&gt;
+&lt;li&gt;重要包用conda固定版本：&lt;pre&gt;&lt;code&gt;conda install numpy=1.21
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2&gt;四、可视化工具推荐&lt;/h2&gt;
+&lt;h3&gt;4.1 Anaconda Navigator&lt;/h3&gt;
+&lt;p&gt;&lt;img src=&quot;https://docs.anaconda.com/_images/nav-logo.png&quot; alt=&quot;Navigator界面&quot; /&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;图形化环境管理&lt;/li&gt;
+&lt;li&gt;一键安装常见IDE&lt;/li&gt;
+&lt;li&gt;包搜索可视化&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;4.2 VS Code集成方案&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;安装Python扩展&lt;/li&gt;
+&lt;li&gt;按Ctrl+Shift+P选择解释器&lt;/li&gt;
+&lt;li&gt;选择虚拟环境中的python.exe路径&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2&gt;五、最佳实践清单&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;命名规范&lt;/strong&gt;：环境名体现用途（如 &lt;code&gt;web_django&lt;/code&gt;）&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;定期清理&lt;/strong&gt;：每月执行 &lt;code&gt;conda clean --all&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;依赖固化&lt;/strong&gt;：每次修改环境后更新requirements.txt&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;环境隔离&lt;/strong&gt;：不同项目严禁共用环境&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;备份策略&lt;/strong&gt;：重要环境导出yml文件存档&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2&gt;六、终极配置方案&lt;/h2&gt;
+&lt;h3&gt;6.1 永久换源配置&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;# conda清华源配置
+conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
+conda config --set show_channel_urls yes
+
+# pip阿里云镜像
+pip config set global.index-url https://mirrors.aliyun.com/pypi/simple/
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3&gt;6.2 环境快速切换脚本&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;# env_switch.bat（Windows）
+@echo off
+set /p env_name=请输入环境名称：
+call conda activate %env_name%
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;strong&gt;特别提醒&lt;/strong&gt;：遇到环境问题时，记住这个万能三步法：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;检查是否激活正确环境&lt;/li&gt;
+&lt;li&gt;确认Python解释器路径&lt;/li&gt;
+&lt;li&gt;查看已安装包列表验证依赖&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;现在，你已经掌握了Python环境管理的核心技能！建议创建测试环境进行实操练习，后续开发中遇到任何环境问题，都可回查本指南找到解决方案。&lt;/p&gt;
+</content:encoded></item><item><title>TeX Live+VSCode的本地LaTeX配置</title><link>https://zhoucourier.github.io/posts/%E5%85%B3%E4%BA%8Elatex/</link><guid isPermaLink="true">https://zhoucourier.github.io/posts/%E5%85%B3%E4%BA%8Elatex/</guid><pubDate>Wed, 04 Dec 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;前言&lt;/h2&gt;
+&lt;p&gt;两个月前，我把MacTex（TeX Live的mac发行版）从mac中删除，因为mac的磁盘空间不足。然而，MikTex带来的问题超乎我的想象。原本以为MikTex仅仅是精简了包，空间上大大缩减，谁知在编译中文的时候，MikTex频频出问题。Claude多次提醒我可能是MikTex对于中文的支持不够好。事实证明（至少在我的mac上如此）MikTex只能保证在编译诸如&lt;code&gt;test.tex&lt;/code&gt;、&lt;code&gt;test02.tex&lt;/code&gt;和&lt;code&gt;test03.tex&lt;/code&gt;的时候不会出问题（也可能是因为我太菜了没搞明白）。&lt;/p&gt;
+&lt;p&gt;毕竟第一次使用MacTex是2024.6，赶着要数模，也没什么空来捣鼓，只能匆匆忙忙，大部分时间都在overleaf上了，便也没精力来看这个本地部署的$\LaTeX$。当时不知何时发现安装了2023和2024两个版本的TeX Live😅，（话说回来，其实在实际中在线的overleaf使用中，2023版本的也曾几次被启用过，来应对2017年的cls模板兼容性问题）自己便索性删掉换成体积更小的MacTex了。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;使用 TexLive 代替 MiKTeX，因为 TeX Live 在 macOS 上的中文支持更好。 ——Claude&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;pre&gt;&lt;code&gt;%test.tex
+
+%纯英文
+\documentclass{article}
+\begin{document}
+Hello World
+\end{document}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code&gt;%test02.tex
+
+%使用xeCJK的简单中文xelatex
+\documentclass{article}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}
+\begin{document}
+你好，世界
+Hello World
+\end{document}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code&gt;%test03.tex
+
+%使用ctex的简单中文xelatex
+\documentclass{article}
+\usepackage[fontset=none]{ctex}  % 禁用默认字体配置
+\setCJKmainfont{Songti SC}     % 手动设置中文字体
+\begin{document}
+你好，世界
+Hello World
+\end{document}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;然而，一旦遇到如下文档&lt;code&gt;example.tex&lt;/code&gt;的&lt;code&gt;preamble&lt;/code&gt;的时候，MikTex便会大量报错且重复尝试多次编译且耗时。&lt;/p&gt;
+&lt;p&gt;{% spoiler &quot;点击显示代码&quot; %}&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;% example.tex
+
+% !Mode:: &quot;TeX:UTF-8&quot;
+% !TEX program  = xelatex
+
+%\documentclass{cumcmthesis}
+\documentclass[withoutpreface, bwprint]{cumcmthesis} %去掉封面与编号页
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{subcaption} % 子标题
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{float}
+\usepackage{url}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[UTF8, CJKmath=true, AutoFakeBold = true]{xeCJK}
+\setCJKmainfont{Songti SC}  % 设置中文字体，可以根据系统替换其他中文字体
+\lstset{
+    columns=fixed,
+    numbers=left,                                         % 在左侧显示行号
+    frame=none,                                           % 不显示背景边框
+    backgroundcolor=\color[RGB]{245, 245, 244},             % 设定背景颜色
+    keywordstyle=\color[RGB]{40, 40, 255},                  % 设定关键字颜色
+    numberstyle=\footnotesize\color{darkgray},            % 设定行号格式
+    commentstyle=\it\color[RGB]{0, 96, 96},                 % 设置代码注释的格式
+    stringstyle=\rmfamily\slshape\color[RGB]{128, 0, 0},    % 设置字符串格式
+    showstringspaces=false,                               % 不显示字符串中的空格
+    language=Matlab,                                      % 设置语言
+}
+
+
+\title{机场出租车调度与司机决策问题}
+\tihao{C}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;{% endspoiler %}&lt;/p&gt;
+&lt;p&gt;这个&lt;code&gt;example.tex&lt;/code&gt;的&lt;code&gt;preamble&lt;/code&gt;是老师给的国赛数模模板，还有个&lt;code&gt;cumcmthesis.cls&lt;/code&gt;在同级目录下。&lt;/p&gt;
+&lt;p&gt;{% spoiler &quot;点击显示代码&quot; %}&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;%cumcmthesis.cls
+
+\NeedsTeXFormat{LaTeX2e}[1995/12/01]
+\ProvidesClass{cumcmthesis}
+              [2017/09/16 v2.6 Standard LaTeX Template for CUMCM]
+%% Inital Code
+\newif\if@mcm@bwprint\@mcm@bwprintfalse
+\newif\if@mcm@preface\@mcm@prefacetrue
+% tokens definition
+%%%% 承诺书
+\newcommand\mcm@tokens@keywords{}
+\newcommand*\mcm@tokens@tihao{}
+\newcommand*\mcm@tokens@baominghao{}
+\newcommand*\mcm@tokens@schoolname{}
+\newcommand*\mcm@tokens@membera{}
+\newcommand*\mcm@tokens@memberb{}
+\newcommand*\mcm@tokens@memberc{}
+\newcommand*\mcm@tokens@supervisor{}
+\newcommand*\mcm@tokens@yearinput{}
+\newcommand*\mcm@tokens@monthinput{}
+\newcommand*\mcm@tokens@dayinput{}
+%%%% 编号专用页
+% 没有
+%% Declaration of Options
+\DeclareOption{colorprint}{\@mcm@bwprintfalse}
+\DeclareOption{bwprint}{\@mcm@bwprinttrue}
+\DeclareOption{withoutpreface}{\@mcm@prefacefalse}
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
+%% Executing of Options
+\ExecuteOptions{colorprint}
+\ProcessOptions\relax
+%% Loading Class
+\LoadClass[a4paper,12pt]{article}
+%% Loading Package
+\RequirePackage{ifxetex}
+\RequireXeTeX
+\ifxetex\else
+\ClassError{mcmthesis}{You must use the `xelatex&apos; driver\MessageBreak Please choose `xelatex&apos;}{%
+Just choose `xelatex&apos;, no `pdflatex&apos; or `latex&apos; and so on.}
+\fi
+% 支持中文的 ctex 宏包
+\RequirePackage{ctex}
+% 页面布局
+\RequirePackage{geometry}
+% 数学宏包
+\RequirePackage{amsmath}
+\RequirePackage{amsfonts}
+\RequirePackage{amssymb}
+\RequirePackage{bm}
+%\RequirePackage{titletoc}
+% 设置颜色
+\RequirePackage{xcolor}
+% 插入图片
+\RequirePackage{graphicx}
+\RequirePackage{float}
+% 表格
+\RequirePackage{array}
+%% 长表格
+\RequirePackage{longtable}
+%% booktabs 提供了\toprule 等命令.
+\RequirePackage{booktabs,tabularx}
+%% multirow 支持在表格中跨行
+\RequirePackage{multirow}
+%% 调整间隔, 让表格更好看些
+\RequirePackage{bigstrut}
+%% 在跨行表格中输入定界符
+\RequirePackage{bigdelim}
+% 保护脆落命令
+\RequirePackage{cprotect}
+% 设置代码环境
+\RequirePackage{listings}
+\RequirePackage{xcolor}
+% 插入链接
+\RequirePackage{url}
+% 绘图的包
+%\RequirePackage{tikz}
+%\usetikzlibrary{snakes}
+
+% 字图与子标题
+\RequirePackage{subcaption}
+\RequirePackage[titles]{tocloft}
+%\renewcommand{\cftdot}{$\cdot$}
+%\renewcommand{\cftsecdotsep}{1.5}
+\renewcommand{\cftsecdotsep}{4.5}
+\setlength{\cftbeforesecskip}{7pt}
+\setlength{\cftbeforesubsecskip}{3pt}
+%\setlength{\cftbeforesubsecskip}{5pt}
+\renewcommand{\cftsecfont}{\bfseries\zihao{-4}\heiti}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftsecdotsep}}
+\renewcommand{\cftsecaftersnumb}{\hskip.4em}
+
+
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{
+  frame=tb,
+  aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=flexible,
+  framerule=1pt,
+  rulecolor=\color{gray!35},
+  backgroundcolor=\color{gray!5},
+  basicstyle={\small\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3,
+}
+% 首行缩进
+\RequirePackage{indentfirst}
+% 设置浮动体的标题
+\RequirePackage{caption}
+% 定制列表环境
+\RequirePackage{enumitem}
+% 下划线
+\RequirePackage{ulem}
+% 尺寸计算
+\RequirePackage{calc}
+
+\RequirePackage[titletoc,title]{appendix}
+
+%\RequirePackage[title,toc,titletoc]{appendix}
+
+\RequirePackage{etoolbox}
+\AtBeginEnvironment{thebibliography}{%
+    \phantomsection
+    \addcontentsline{toc}{section}{\refname}
+    }
+% 超链接 hyperref 的设置
+\RequirePackage{hyperref}
+% 智能自动化交叉引用
+\RequirePackage{cleveref}
+%% Document Layout
+% 页面布局
+\geometry{top=25mm,bottom=35mm,left=25mm,right=25mm, footskip=7mm}
+\renewcommand*{\baselinestretch}{1.38}
+% 修改tabular 环境, 设置表格中的行间距为正文行间距.
+\let\mcm@oldtabular\tabular
+\let\mcm@endoldtabular\endtabular
+\renewenvironment{tabular}%
+	{\bgroup%
+	\renewcommand{\arraystretch}{1.38}%
+	\mcm@oldtabular}%
+	{\mcm@endoldtabular\egroup}
+% 每行缩进两个汉字
+\setlength\parindent{2em}
+% 设置字体
+\setmainfont{Times New Roman}
+%\setmonofont{Courier New}
+\setsansfont{Arial}
+\setCJKfamilyfont{kai}[AutoFakeBold]{Heiti TC}
+\newcommand*{\kai}{\CJKfamily{kai}}
+\setCJKfamilyfont{song}[AutoFakeBold]{Songti SC}
+\newcommand*{\song}{\CJKfamily{song}}
+
+\renewcommand\normalsize{%
+	\@setfontsize\normalsize{12.05}{14.45}%
+	\abovedisplayskip 12\p@ \@plus3\p@ \@minus7\p@
+	\abovedisplayshortskip \z@ \@plus3\p@
+	\belowdisplayshortskip 6.5\p@ \@plus3.5\p@ \@minus3\p@}
+% 数学环境, 定理等设置
+\newtheorem{definition}{\mcm@cap@definition}
+\newtheorem{theorem}{\mcm@cap@theorem}
+\newtheorem{lemma}{\mcm@cap@lemma}
+\newtheorem{corollary}{\mcm@cap@corollary}
+\newtheorem{assumption}{\mcm@cap@assumption}
+\newtheorem{conjecture}{\mcm@cap@conjecture}
+\newtheorem{axiom}{\mcm@cap@axiom}
+\newtheorem{principle}{\mcm@cap@principle}
+\newtheorem{problem}{\mcm@cap@problem}
+\newtheorem{example}{\mcm@cap@example}
+\newtheorem{proof}{\mcm@cap@proof}
+\newtheorem{solution}{\mcm@cap@solution}
+
+% 浮动环境设置
+% 默认情况下, \LaTeX{} 要求每页的文字至少占据 20%,否则该页就只单独放置一个浮动环境,
+% 而这通常不是我们想要的, 我们将这个要求降低到 5%.
+ \renewcommand*{\textfraction}{0.05}
+% 有时如果多个浮动环境连续放在一起, \LaTeX{}
+% 会将它们分在几个不同页，即使它们可在同一页放
+% 得下. 我们可以通过修改 |\topfraction| 和 |\bottomfraction| 分别设置顶端和底端的浮
+% 动环境的最大比例.
+ \renewcommand*{\topfraction}{0.9}
+ \renewcommand*{\bottomfraction}{0.8}
+% 有时\LaTeX{}会把一个浮动环境单独放在一页,
+% 我们要求这个环境至少要占据 85% 才能单独放在一页.
+% 注意:  |\floatpagefraction| 的数值必须小于 |\topfraction|.
+ \renewcommand*{\floatpagefraction}{0.85}
+% 关于图片 graphicx
+ % 如果图片没有指定后缀, 依次按下列顺序搜索
+\DeclareGraphicsExtensions{.pdf,.eps,.jpg,.png}
+ % 设置图表搜索路径, 可以给图表文件夹取如下名字
+\graphicspath{{figures/}{figure/}{pictures/}%
+  {picture/}{pic/}{pics/}{image/}{images/}}
+% 图表标题
+\DeclareCaptionFont{song}{\songti}
+\DeclareCaptionFont{minusfour}{\zihao{-4}}
+\captionsetup[figure]{%
+	format=hang,   % 标题从第二行开始都有缩进, 应该和 justification=raggedright 的效果一样.
+	labelsep=quad, % 分隔符是一个空格
+	font={song,minusfour,bf}, % 图的字体, 宋体小四
+	position=bottom % position=bottom, 不代表标题放在下面, 标题仍放在你放\caption的位置.
+}
+\captionsetup[table]{%
+	format=hang,   % 标题从第二行开始都有缩进, 应该和 justification=raggedright 的效果一样.
+	labelsep=quad, % 分隔符是一个空格
+	font={song,minusfour,bf}, % 表的字体, 宋体小四
+	position=top % position=bottom, 不代表标题放在下面, 标题仍放在你放\caption的位置.
+}
+% 列表环境设置
+\setlist{%
+	topsep=0.3em, % 列表顶端的垂直空白
+	partopsep=0pt, % 列表环境前面紧接着一个空白行时其顶端的额外垂直空白
+	itemsep=0ex plus 0.1ex, % 列表项之间的额外垂直空白
+	parsep=0pt, % 列表项内的段落之间的垂直空白
+	leftmargin=1.5em, % 环境的左边界和列表之间的水平距离
+	rightmargin=0em, % 环境的右边界和列表之间的水平距离
+	labelsep=0.5em, % 包含标签的盒子与列表项的第一行文本之间的间隔
+	labelwidth=2em % 包含标签的盒子的正常宽度；若实际宽度更宽，则使用实际宽度。
+}
+
+% 超链接
+	 \hypersetup{%
+%         xetex,
+		% unicode=false, % hyperref 和 xetex 同时使用时不能开启 Unicode 选项.
+         pdfstartview=FitH,
+         CJKbookmarks=true,
+         bookmarksnumbered=true,
+         bookmarksopen=true,
+         colorlinks, %注释掉此项则交叉引用为彩色边框(将colorlinks和pdfborder同时注释掉)
+         pdfborder=001,   %注释掉此项则交叉引用为彩色边框
+		 allcolors=black,
+		 breaklinks=true}%
+% \if@mcm@bwprint
+% \AtBeginDocument{\hypersetup{hidelinks}}
+% \else\relax\fi
+\pdfstringdefDisableCommands{%
+	\def\cftdotfill{ }%
+}
+\lstnewenvironment{tcode}
+  {
+    \lstset{basicstyle = \small\ttfamily,
+        language=TeX,
+        tabsize = 4,
+        frame = single,
+        escapechar = `,
+        breaklines = true,
+        breakatwhitespace = true,
+        frameround = tttt,
+    }
+  }
+  {}
+%%% crefformat settings
+\crefformat{figure}{#2图~#1#3}
+\crefrangeformat{figure}{图~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{figure}{图~(#2#1#3)}{和~(#2#1#3)}{，(#2#1#3)}{和~(#2#1#3)}
+
+\crefformat{table}{#2表#1#3}
+\crefrangeformat{table}{表(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{table}{表~(#2#1#3)}{和~(#2#1#3)}{，(#2#1#3)}{和~(#2#1#3)}
+
+\crefformat{equation}{#2~(#1#3)}
+\crefrangeformat{equation}{~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{equation}{~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{definition}{#2\mcm@cap@definition~#1#3}
+\crefrangeformat{definition}{\mcm@cap@definition~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{definition}{\mcm@cap@definition~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{theorem}{#2\mcm@cap@theorem~#1#3}
+\crefrangeformat{theorem}{\mcm@cap@theorem~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{theorem}{\mcm@cap@theorem~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{lemma}{#2\mcm@cap@lemma~#1#3}
+\crefrangeformat{lemma}{\mcm@cap@lemma~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{lemma}{\mcm@cap@lemma~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{corollary}{#2\mcm@cap@corollary~#1#3}
+\crefrangeformat{corollary}{\mcm@cap@corollary~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{corollary}{\mcm@cap@corollary~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{assumption}{#2\mcm@cap@assumption~#1#3}
+\crefrangeformat{assumption}{\mcm@cap@assumption~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{assumption}{\mcm@cap@assumption~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{conjecture}{#2\mcm@cap@conjecture~#1#3}
+\crefrangeformat{conjecture}{\mcm@cap@conjecture~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{conjecture}{\mcm@cap@conjecture~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{axiom}{#2\mcm@cap@axiom~#1#3}
+\crefrangeformat{axiom}{\mcm@cap@axiom~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{axiom}{\mcm@cap@axiom~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{principle}{#2\mcm@cap@principle~#1#3}
+\crefrangeformat{principle}{\mcm@cap@principle~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{principle}{\mcm@cap@principle~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{problem}{#2\mcm@cap@problem~#1#3}
+\crefrangeformat{problem}{\mcm@cap@problem~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{problem}{\mcm@cap@problem~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{example}{#2\mcm@cap@example~#1#3}
+\crefrangeformat{example}{\mcm@cap@example~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{example}{\mcm@cap@example~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{proof}{#2\mcm@cap@proof~#1#3}
+\crefrangeformat{proof}{\mcm@cap@proof~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{proof}{\mcm@cap@proof~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+
+\crefformat{solution}{#2\mcm@cap@solution~#1#3}
+\crefrangeformat{solution}{\mcm@cap@solution~(#3#1#4)\;\~{}\;(#5#2#6)}
+\crefmultiformat{solution}{\mcm@cap@solution~(#2#1#3)}{ 和~(#2#1#3)}{，(#2#1#3)}{ 和~(#2#1#3)}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Document Markup
+
+% 生成封面, 使用\maketitle
+\renewcommand{\maketitle}{\par
+	\begingroup
+      \newpage
+      \global\@topnum\z@   % Prevents figures from going at top of page.
+      \@maketitle
+    \endgroup
+  \global\let\thanks\relax
+  \global\let\maketitle\relax
+  \global\let\@maketitle\relax
+  \global\let\@thanks\@empty
+  \global\let\@author\@empty
+  \global\let\@date\@empty
+  \global\let\@title\@empty
+  \global\let\title\relax
+  \global\let\author\relax
+  \global\let\date\relax
+  \global\let\and\relax
+}
+\def\@maketitle{%
+  \newpage
+  \if@mcm@preface
+  \null
+ % 承诺书
+ \vskip2ex
+  \thispagestyle{empty}
+  {\zihao{4}\noindent\mcm@commit@string@headname\\[-8pt]
+  \noindent\rule[5pt]{\textwidth-1.34em}{.5pt}\par}
+  \begin{center}%
+    {\zihao{-3}\bfseries\heiti \mcm@commit@string@titlea \par}%
+    {\vskip1ex\zihao{3}\bfseries\songti \mcm@commit@string@titleb \par}
+  \end{center}
+    {\zihao{-4} \mcm@commit@string@contents \par}
+    {\vskip1ex\zihao{-4}
+    \renewcommand{\ULthickness}{0.4pt}\setlength{\ULdepth}{2pt}
+    \hspace*{2em}\mcm@commit@string@problemnum\uline{\hspace{1em}\mcm@tokens@tihao\hfill}\makebox[0.66em]{}\par
+    \mcm@commit@string@signupnum\uline{\hspace{1em}\mcm@tokens@baominghao\hfill}\makebox[0.66em]{}\par
+    \mcm@commit@string@schoolname\uline{\hfill\mcm@tokens@schoolname\hfill}\makebox[0.66em]{}\par
+    \newlength{\mcm@lenB}
+    \settowidth{\mcm@lenB}{\mcm@commit@string@membername\hspace{1em}1.}
+    \setlength{\mcm@lenB}{\textwidth-\mcm@lenB}
+    % 不这样做右边难以对齐!
+    \mcm@commit@string@membername
+    \begin{minipage}[t]{\mcm@lenB}
+   	1.\uline{\hspace{1em}\mcm@tokens@membera\hfill} \makebox[0.46em]{}\par
+   	2.\uline{\hspace{1em}\mcm@tokens@memberb\hfill} \makebox[0.46em]{}\par
+   	3.\uline{\hspace{1em}\mcm@tokens@memberc\hfill} \makebox[0.46em]{}\par
+   \end{minipage}\par\vskip1ex
+    \mcm@commit@string@supervisorname\uline{\hspace{1em}\mcm@tokens@supervisor\hfill}\makebox[0.66em]{}\par
+    \hspace{0.1cm} （{\kaishu 指导教师签名意味着对参赛队的行为和论文的真实性负责}）
+    %{\kaishu\mcm@commit@string@inform\par}
+    \vskip2ex
+    \newlength{\mcm@lenA}
+    \settowidth{\mcm@lenA}{请仔细核对，提交后将不再允许做任何修改。如}% 虽然&quot;日期&quot;刚好在&quot;错误&quot;下面, 但注意&quot;日期&quot;还会缩进, 所以要省去&quot;填写&quot;&quot;两字
+    \hspace*{\mcm@lenA}\mcm@commit@string@date\hspace{0.5em}\uline{\hfill\hspace{1em}\mcm@tokens@yearinput\hspace{1em}\hfill}%
+    \mcm@commit@string@year\uline{\hfill\mcm@tokens@monthinput\hfill}\mcm@commit@string@month%
+    \uline{\hfill\mcm@tokens@dayinput\hfill}\mcm@commit@string@day\makebox[1em]{}\par}
+    \vskip1ex
+    {\kaishu\bfseries\mcm@commit@string@inform\par}
+	\vfill
+	\null
+% 编号专用页
+	\else
+	\fi
+	\makeothertitle
+	}
+
+%% 定义 编号专用页
+\def\makeothertitle{%
+  \if@mcm@preface
+  \par
+\newpage
+\null
+\thispagestyle{empty}
+{\zihao{4}\noindent\begin{tabularx}{\textwidth}{cXcX@{}}
+\mcm@numberpage@string@headname &amp;amp; &amp;amp; \mcm@numberpage@string@allcountrynum&amp;amp;\\[-5pt]
+\mcm@numberpage@string@headnameb &amp;amp; &amp;amp;\mcm@numberpage@string@allcountrynumb&amp;amp;\\
+\cline{2-2}\cline{4-4}
+\end{tabularx}
+
+\vspace*{1.2em}
+
+\noindent\rule{\textwidth}{1pt}\par}
+\begin{center}
+{\zihao{4}\bfseries\heiti \mcm@numberpage@string@titlea\par}
+{\vskip1ex\zihao{3}\songti \bfseries\mcm@numberpage@string@titleb\par}
+\end{center}\par
+{%
+\zihao{4}
+\vskip3em
+\hspace*{2em}\mcm@numberpage@string@appraiselog
+\par
+\newlength{\mcm@lenC}
+\setlength{\mcm@lenC}{\textwidth-8.72em}
+\setlength{\mcm@lenC}{\mcm@lenC/6}
+\newlength{\mcm@lenD}
+\settoheight{\mcm@lenD}{\mcm@numberpage@string@reviewer}
+\setlength{\mcm@lenD}{\mcm@lenD+2em}
+\newlength{\mcm@lenF}
+\settoheight{\mcm@lenF}{\mcm@numberpage@string@remarks}
+\setlength{\mcm@lenF}{\mcm@lenF+2em}
+\newcolumntype{P}{@{}p{\mcm@lenC}@{}}
+\hspace*{1.5em}\begin{tabular}{|!{\hspace{4pt}}c!{\hspace{4pt}}|*{6}{P|}}
+ \hline
+ \rule{0pt}{\mcm@lenD}\raisebox{0.6em}[0pt][0pt]{\mcm@numberpage@string@reviewer} &amp;amp; &amp;amp; &amp;amp; &amp;amp; &amp;amp; &amp;amp;  \\\cline{1-7}
+ \rule{0pt}{\mcm@lenF}\raisebox{0.6em}[0pt][0pt]{\mcm@numberpage@string@remarks} &amp;amp; &amp;amp; &amp;amp; &amp;amp; &amp;amp; &amp;amp;  \\
+ \hline
+\end{tabular}\par
+\vskip5em
+\hspace*{2em}\mcm@numberpage@string@countrynum}
+
+\vfill
+{\zihao{-4}\kaishu\bfseries\mcm@numberpage@string@inform\par}
+
+\null
+\newpage
+\null
+\setcounter{page}{1}
+{\centering \zihao{3}\bfseries \@title\par}
+\vskip1ex
+\else
+\setcounter{page}{1}
+{\centering \zihao{3}\bfseries \@title\par}
+\vskip1ex
+\fi
+}
+
+% 中文标题名称设置
+\renewcommand\contentsname{\mcm@cap@contentsname}
+\renewcommand\listfigurename{\mcm@cap@listfigurename}
+\renewcommand\listtablename{\mcm@cap@listtablename}
+\renewcommand\refname{\mcm@cap@refname}
+\renewcommand\indexname{\mcm@cap@indexname}
+\renewcommand\figurename{\mcm@cap@figurename}
+\renewcommand\tablename{\mcm@cap@tablename}
+\renewcommand\appendixname{\mcm@cap@appendixname}
+\renewcommand\abstractname{\mcm@cap@abstractname}
+
+% 中文标题格式设置
+% 目录深度
+\setcounter{secnumdepth}{3}
+% 节标题格式, 居中, 使用\chinese命令修改计数器
+\def\@seccntformat#1{\csname the#1\endcsname\ }
+\renewcommand\thesection{\chinese{section}、}
+\renewcommand\thesubsection{\arabic{section}\thinspace.\thinspace\arabic{subsection}}
+\renewcommand\thesubsubsection{\thesubsection\thinspace.\thinspace\arabic{subsubsection}}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+ 	{-3.5ex \@plus -1ex \@minus -.2ex}%
+	{2.3ex \@plus.2ex}%
+	{\centering\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+	{-3.25ex\@plus -1ex \@minus -.2ex}%
+	{1.5ex \@plus .2ex}%
+	{\normalfont\large\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+	{-3.25ex\@plus -1ex \@minus -.2ex}%
+	{1.5ex \@plus .2ex}%
+	{\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+	{3.25ex \@plus1ex \@minus.2ex}%
+	{-1em}%
+	{\normalfont\normalsize\bfseries}}
+\renewcommand\subparagraph{\@startsection{subparagraph}{5}{\parindent}%
+	 {3.25ex \@plus1ex \@minus .2ex}%
+	 {-1em}%
+	 {\normalfont\normalsize\bfseries}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Define new environment and command
+%% 摘要两个字设置为 4 号.
+%% 定义摘要环境
+\renewenvironment{abstract}{%
+\if@twocolumn
+		\section*{\abstractname}%
+	\else
+	 \begin{center}%
+	{\zihao{4}\bfseries \abstractname\vspace{-.5em}\vspace{\z@}}%
+	 \end{center}%
+ 	 \quotation
+	\fi}
+	{\if@twocolumn\else\endquotation\newpage\null\fi}
+\renewenvironment{quotation}
+	{\list{}{\listparindent 2em%
+	 \itemindent \listparindent
+	 \rightmargin\z@
+	 \leftmargin\z@
+	 \parsep \z@ \@plus\p@}%
+	\item\relax}
+	{\endlist}
+
+\newcommand\keywords[1]{%
+	\renewcommand{\mcm@tokens@keywords}{#1}
+	\par
+	\vskip1ex
+	{\noindent\zihao{-4}\heiti\mcm@cap@keywordsname：}~{\mcm@tokens@keywords}
+	}
+% 定义附录
+
+% \renewcommand{\setthesection}{\appendixname\Alph{section}}
+% \renewcommand\appendix{\par
+	% \setcounter{section}{0}%
+	 % \setcounter{subsection}{0}%
+	% \gdef\thesection{\appendixname\@Alph\c@section}}
+% 重定义参考文献环境
+\renewenvironment{thebibliography}[1]
+     {\section*{\refname}%
+      \@mkboth{\MakeUppercase\refname}{\MakeUppercase\refname}%
+      \list{\@biblabel{\@arabic\c@enumiv}}%
+           {\settowidth\labelwidth{\@biblabel{#1}}%
+            \leftmargin\labelwidth
+            \advance\leftmargin\labelsep
+            \@openbib@code
+            \usecounter{enumiv}%
+            \let\p@enumiv\@empty
+            \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+      \sloppy
+      \clubpenalty4000
+      \@clubpenalty \clubpenalty
+      \widowpenalty4000%
+      \sfcode`\.\@m}
+     {\def\@noitemerr
+       {\@latex@warning{Empty `thebibliography&apos; environment}}%
+      \endlist}
+
+\newcommand*\tihao[1]{%
+	\renewcommand{\mcm@tokens@tihao}{#1}}
+\newcommand*\baominghao[1]{%
+	\renewcommand{\mcm@tokens@baominghao}{#1}}
+\newcommand*\schoolname[1]{%
+	\renewcommand{\mcm@tokens@schoolname}{#1}}
+\newcommand*\membera[1]{%
+	\renewcommand{\mcm@tokens@membera}{#1}}
+\newcommand*\memberb[1]{%
+	\renewcommand{\mcm@tokens@memberb}{#1}}
+\newcommand*\memberc[1]{%
+	\renewcommand{\mcm@tokens@memberc}{#1}}
+\newcommand*\supervisor[1]{%
+	\renewcommand{\mcm@tokens@supervisor}{#1}}
+\newcommand*\yearinput[1]{%
+	\renewcommand{\mcm@tokens@yearinput}{#1}}
+\newcommand*\monthinput[1]{%
+	\renewcommand{\mcm@tokens@monthinput}{#1}}
+\newcommand*\dayinput[1]{%
+	\renewcommand{\mcm@tokens@dayinput}{#1}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Initialization
+ %%%数学定理相关的常量
+\newcommand*{\mcm@cap@definition}{定义}
+\newcommand*{\mcm@cap@theorem}{定理}
+\newcommand*{\mcm@cap@lemma}{引理}
+\newcommand*{\mcm@cap@corollary}{推论}
+\newcommand*{\mcm@cap@assumption}{假设}
+\newcommand*{\mcm@cap@conjecture}{猜想}
+\newcommand*{\mcm@cap@axiom}{公理}
+\newcommand*{\mcm@cap@principle}{定律}
+\newcommand*{\mcm@cap@problem}{问题}
+\newcommand*{\mcm@cap@example}{例}
+\newcommand*{\mcm@cap@proof}{证明}
+\newcommand*{\mcm@cap@solution}{解}
+ %%%  中文标题名称
+\newcommand*{\mcm@cap@contentsname}{目录}
+\newcommand*{\mcm@cap@listfigurename}{插图清单}
+\newcommand*{\mcm@cap@listtablename}{附表清单}
+\newcommand*{\mcm@cap@refname}{参考文献}
+\newcommand*{\mcm@cap@indexname}{索引}
+\newcommand*{\mcm@cap@figurename}{图}
+\newcommand*{\mcm@cap@tablename}{表}
+\newcommand*{\mcm@cap@appendixname}{附录}
+\newcommand*{\mcm@cap@abstractname}{摘要}
+ %%%  中文关键字
+\newcommand*{\mcm@cap@keywordsname}{关键词}
+
+ %%% 承诺书中的常量
+\newcommand*\mcm@commit@string@headname{赛区评阅编号（由赛区组委会填写）：}
+\newcommand*\mcm@commit@string@titlea{\the\year 高教社杯全国大学生数学建模竞赛}
+\newcommand*\mcm@commit@string@titleb{承\hspace{1em}诺\hspace{1em}书}
+\newcommand\mcm@commit@string@contents{\quotation
+我们仔细阅读了《全国大学生数学建模竞赛章程》和《全国大学生数学建模竞赛参赛规则》（以下简称 “竞赛章程和参赛规则”，可从http://www.mcm.edu.cn下载）。
+
+我们完全清楚，在竞赛开始后参赛队员不能以任何方式，包括电话、电子邮件、“贴吧”、QQ群、微信群等，与队外的任何人（包括指导教师）交流、讨论与赛题有关的问题；无论主动参与讨论还是被动接收讨论信息都是严重违反竞赛纪律的行为。
+
+我们完全清楚，在竞赛中必须合法合规地使用文献资料和软件工具，不能有任何侵犯知识产权的行为。否则我们将失去评奖资格，并可能受到严肃处理。
+
+{\bfseries\song 我们以中国大学生名誉和诚信郑重承诺，严格遵守竞赛章程和参赛规则，以保证竞赛的公正、公平性。如有违反竞赛章程和参赛规则的行为，我们将受到严肃处理。}
+
+我们授权全国大学生数学建模竞赛组委会，可将我们的论文以任何形式进行公开展示（包括进行网上公示，在书籍、期刊和其他媒体进行正式或非正式发表等）。
+\endquotation
+}
+\newcommand*\mcm@commit@string@problemnum{我们参赛选择的题号（从A/B/C/D/E中选择一项填写）：}
+\newcommand*\mcm@commit@string@signupnum{我们的报名参赛队号（12位数字全国统一编号）：}
+\newcommand*\mcm@commit@string@schoolname{参赛学校（完整的学校全称，不含院系名）：}
+\newcommand*\mcm@commit@string@membername{参赛队员 (打印并签名) ：}
+\newcommand*\mcm@commit@string@supervisorname{指导教师或指导教师组负责人  (打印并签名)：}
+\newcommand\mcm@commit@string@inform{\quotation
+\noindent{（\bfseries\kai 请勿改动此页内容和格式。此承诺书打印签名后作为纸质论文的封面，注意电子版论文中不得出现此页。%
+以上内容请仔细核对，如填写错误，论文可能被取消评奖资格。）}
+\endquotation
+}
+\newcommand*\mcm@commit@string@date{日期:}
+\newcommand*\mcm@commit@string@year{年}
+\newcommand*\mcm@commit@string@month{月}
+\newcommand*\mcm@commit@string@day{日}
+\newcommand*\mcm@commit@string@appraisenum{赛区评阅编号（由赛区组委会评阅前进行编号）：}
+
+ %%% 编号专用页中的常量
+\newcommand*\mcm@numberpage@string@headname{赛区评阅编号：}
+\newcommand*\mcm@numberpage@string@headnameb{（由赛区填写）}
+\newcommand*\mcm@numberpage@string@allcountrynum{全国评阅编号：}
+\newcommand*\mcm@numberpage@string@allcountrynumb{（全国组委会填写）}
+\newcommand*\mcm@numberpage@string@titlea{\the\year 高教社杯全国大学生数学建模竞赛}
+\newcommand*\mcm@numberpage@string@titleb{编\hspace{.5em}号\hspace{.5em}专\hspace{.5em}用\hspace{.5em}页}
+\newcommand*\mcm@numberpage@string@appraiselog{赛区评阅记录（可供赛区评阅时使用）：}
+\newcommand\mcm@numberpage@string@reviewer{\shortstack{评\\ 阅\\ 人}}
+\newcommand\mcm@numberpage@string@remarks{\shortstack{备\\ 注}}
+
+
+\newcommand*\mcm@numberpage@string@countrynum{送全国评阅统一编号:\par \hspace*{2em}（赛区组委会填写）}
+\newcommand\mcm@numberpage@string@inform{\quotation
+\noindent（{\bfseries\kai 请勿改动此页内容和格式。此编号专用页仅供赛区和全国评阅使用，参赛队打印后装订到纸质论文的第二页上。
+注意电子版论文中不得出现此页。}）
+\endquotation
+}
+%设置目录格式
+% 节的目录格式
+% \titlecontents{section}[0pt]{\vspace{2mm}\bfseries}
+% {\thecontentslabel\hskip.5em}{}{\titlerule*[0.5pc]{.}\contentspage}
+% % 小节的目录格式
+% \titlecontents{subsection}[30pt]{\songti}
+% {\thecontentslabel\hskip.5em}{}{\titlerule*[0.5pc]{.}\contentspage}
+% \titlecontents{subsubsection}[55pt]{\songti}
+% {\thecontentslabel\hskip.5em}{}{\titlerule*[0.5pc]{.}\contentspage}
+
+% 上标文献
+\newcommand{\upcite}[1]{$^{\mbox{\scriptsize \cite{#1}}}$}
+\newcommand{\supercite}[1]{\textsuperscript{\textsuperscript{\cite{#1}}}}
+\endinput
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;{% endspoiler %}&lt;/p&gt;
+&lt;p&gt;虽然这个&lt;code&gt;cumcmthesis.cls&lt;/code&gt;确实有点屎山吧，但生产力环境用起来的时候（比如三天的数模），可没有时间去修正和推倒从头来格式的编写。&lt;/p&gt;
+&lt;p&gt;多天尝试无果后，于是只好卸载MikTex，重新装回来了MacTex。与第一次浑浑噩噩得接触大为不同，这次算是终于初探$\LaTeX$本地配置。也算是折腾出了为什么会有这么多用户不约而同地在配置完成$\LaTeX$后写配置文档心得的缘由。一方面算是个记录，一方面，算是个reference。&lt;/p&gt;
+&lt;h2&gt;TeX Live+VSCode的本地$\LaTeX$配置&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;安装MacTex和VSCode。&lt;/p&gt;
+&lt;p&gt;当然可以选择其他IDE，这都是个性化的。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;在VSCode的扩展商店中安装LaTeX Workshop插件&lt;/p&gt;
+&lt;p&gt;{% asset_img workshop.png 安装LaTeX Workshop插件 %}&lt;/p&gt;
+&lt;p&gt;$\LaTeX$的PATH应该是会自动配置的，Win和Mac上都一样，不需要额外的操作。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;参考了VSCode工作区的设定（当然这也可自定义）来自&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;创建$\LaTeX$工作区
+首先，我们先创建一个空文件夹。名称可以自己命名，要求最好不含中文、空格，分词可以使用下划线&lt;code&gt;_&lt;/code&gt;来分词。（好习惯）&lt;/p&gt;
+&lt;p&gt;在VSCode中打开创建的文件夹，接着选择文件-&amp;gt;将工作区另存为。&lt;/p&gt;
+&lt;p&gt;{% asset_img image.png &quot;将工作区另存为&quot; %}&lt;/p&gt;
+&lt;p&gt;我们把工作区保存在该文件夹目录下即可。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;配置工作区
+创建完工作区，我们就需要配置工作区，记住既然我们创建了工作区，那么所有的操作都在工作区内进行就可以了，切记不要去别的地方操作，那是没用的。&lt;/p&gt;
+&lt;p&gt;{% asset_img image-1.png &quot;配置工作区&quot; %}
+将下述代码直接贴入&lt;code&gt;.code-workspace&lt;/code&gt;文件中，下面我们再来谈谈这些代码的具体作用。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;{% spoiler &quot;点击显示代码&quot; %}&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;    {
+      &quot;folders&quot;: [
+        {
+          &quot;path&quot;: &quot;.&quot;
+        }
+      ],
+      &quot;settings&quot;: {
+        &quot;latex-workshop.latex.tools&quot;: [
+          {
+            &quot;name&quot;: &quot;xelatex&quot;,
+            &quot;command&quot;: &quot;xelatex&quot;,
+            &quot;args&quot;: [
+              &quot;-synctex=1&quot;,
+              &quot;-interaction=nonstopmode&quot;,
+              &quot;-file-line-error&quot;,
+              // &quot;-pdf&quot;,
+              &quot;%DOCFILE%&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;pdflatex&quot;,
+            &quot;command&quot;: &quot;pdflatex&quot;,
+            &quot;args&quot;: [
+              &quot;-synctex=1&quot;,
+              &quot;-interaction=nonstopmode&quot;,
+              &quot;-file-line-error&quot;,
+              &quot;%DOCFILE%&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;makeindex&quot;,
+            &quot;command&quot;: &quot;makeindex&quot;,
+            &quot;args&quot;: [
+              &quot;%DOCFILE%.nlo&quot;,
+              &quot;-s&quot;,
+              &quot;nomencl.ist&quot;,
+              &quot;-o&quot;,
+              &quot;%DOCFILE%.nls&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;biber&quot;,
+            &quot;command&quot;: &quot;biber&quot;,
+            &quot;args&quot;: [
+              &quot;%DOCFILE%&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;bibtex&quot;,
+            &quot;command&quot;: &quot;bibtex&quot;,
+            &quot;args&quot;: [
+              &quot;%DOCFILE%&quot;
+            ]
+          }
+        ],
+        &quot;latex-workshop.latex.recipes&quot;: [
+          {
+            &quot;name&quot;: &quot;xelatex🔃&quot;,
+            &quot;tools&quot;: [
+              &quot;xelatex&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;xe-&amp;gt;mkind-&amp;gt;bib-&amp;gt;xe*2🔃&quot;,
+            &quot;tools&quot;: [
+              &quot;xelatex&quot;,
+              &quot;makeindex&quot;,
+              &quot;biber&quot;,
+              &quot;xelatex&quot;,
+              &quot;xelatex&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;pdf-&amp;gt;mkind-&amp;gt;bib-&amp;gt;pdf*2🔃&quot;,
+            &quot;tools&quot;: [
+              &quot;pdflatex&quot;,
+              &quot;makeindex&quot;,
+              &quot;biber&quot;,
+              &quot;pdflatex&quot;,
+              &quot;pdflatex&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;xe-&amp;gt;bib-&amp;gt;xe-&amp;gt;xe🔃&quot;,
+            &quot;tools&quot;: [
+              &quot;xelatex&quot;,
+              &quot;bibtex&quot;,
+              &quot;xelatex&quot;,
+              &quot;xelatex&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;biber🔃&quot;,
+            &quot;tools&quot;: [
+              &quot;biber&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;pdflatex🔃&quot;,
+            &quot;tools&quot;: [
+              &quot;pdflatex&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;pdf-&amp;gt;bib-&amp;gt;pdf-&amp;gt;pdf🔃&quot;,
+            &quot;tools&quot;: [
+              &quot;pdflatex&quot;,
+              &quot;bibtex&quot;,
+              &quot;pdflatex&quot;,
+              &quot;pdflatex&quot;
+            ]
+          },
+          {
+            &quot;name&quot;: &quot;BibTeX🔃&quot;,
+            &quot;tools&quot;: [
+              &quot;bibtex&quot;
+            ]
+          }
+        ],
+        &quot;latex-workshop.showContextMenu&quot;: true,
+        &quot;latex-workshop.view.pdf.viewer&quot;: &quot;tab&quot;, //使用 VSCode 内置标签页 PDF 查看器
+        &quot;latex-workshop.latex.synctex.path&quot;: &quot;synctex&quot;,
+        &quot;latex-workshop.view.pdf.ref.viewer&quot;: &quot;tab&quot;,
+        &quot;latex-workshop.latex.recipe.default&quot;: &quot;lastUsed&quot;, // 使用上次的编译方式
+        &quot;editor.wordWrap&quot;: &quot;on&quot;, //VSCode 的全局编辑器设置，自动换行功能
+        &quot;latex-workshop.synctex.synctexjs.enabled&quot;: false, // 禁用 JavaScript SyncTeX
+        &quot;latex-workshop.synctex.afterBuild.enabled&quot;: true, // 构建后启用 SyncTeX
+        &quot;latex-snippets.autoSuggestionOn&quot;: true, //LaTeX 代码片段（snippets）的自动建议设置，在编写 LaTeX 文档时自动提供代码片段建议
+      }
+    }
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;{% endspoiler %}&lt;/p&gt;
+&lt;p&gt;在使用 $\LaTeX$ 编译文件时，&lt;code&gt;.synctex.gz&lt;/code&gt;文件是 SyncTeX 同步功能生成的压缩文件。这个文件主要用于文本编辑器和 PDF 阅读器之间的正向和反向同步。上述配置已经确保在编译 $\LaTeX$ 时添加 -synctex=1 选项，这样可以实现源代码和 PDF 之间的双向跳转。&lt;/p&gt;
+&lt;p&gt;在需要双向跳转的情况下，务必保留这个文件。&lt;code&gt;构建LaTeX项目&lt;/code&gt;下的&lt;code&gt;清理辅助文件&lt;/code&gt;会保留该文件。&lt;/p&gt;
+&lt;p&gt;解释部分没啥重复撰写的必要，就再引用一下:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;code&gt;latex-workshop.latex.tools&lt;/code&gt;这里面主要配置的就是各种编译方式，我们最常用到的就两种&lt;code&gt;xelatex&lt;/code&gt;和&lt;code&gt;bibtex&lt;/code&gt;（注意不是biber），有时候也会用到&lt;code&gt;pdflatex&lt;/code&gt;。一开始，我一直都无法编译.bib的参考文献，原因就出在编译链使用 的是biber，而非bibtex，所以我就改了。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;latex-workshop.latex.recipes&lt;/code&gt;这里面就是所谓的编译链了。我们知道LaTeX生成PDF的原理就是使用编译器进行编译。一般的文件我们只需要使用一次或两次xelatex即可编译成功；而当我们有含.bib的参考文献时，一般的编译链就变成，编译一次xelatex，一次bibtex，两次xelatex，也就是上述编译链中的&quot;xe-&amp;gt;bib-&amp;gt;xe-&amp;gt;xe🔃&quot;。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;其实还有编译包括目录的文档的时候也需要两次编译，两次编译期间不要清理辅助文件。以及显然，&lt;code&gt;latex-workshop.latex.recipes&lt;/code&gt;的每个&lt;code&gt;recipe&lt;/code&gt;名字可以更改。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;单击&lt;code&gt;SyncTeX from cursor&lt;/code&gt;即可正向搜索。
+{% asset_img cursor.png &quot;正向搜索&quot; %}&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;反向同步的内部查看器：ctrl/cmd +点击(默认)或双击
+{% asset_img back.png &quot;反向同步&quot; %}&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;总之，一般情况下，纯英文tex使用配方：&lt;code&gt;pdflatex🔃&lt;/code&gt;；中文tex使用配方：&lt;code&gt;xe-&amp;gt;bib-&amp;gt;xe-&amp;gt;xe🔃&lt;/code&gt;。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;突然想起来，我看了一下我的用户&lt;code&gt;settings.json&lt;/code&gt;，发现自己vscode下的&apos;/Users/xxx/Library/Application Support/Code/User/settings.json&apos;似乎之前配置过了😅。没事，这个当作全局，上面的当作工作区。要是不想搞全局的用户设置也无妨。（或者说反过来也无妨。看个人软件设置的偏好，喜欢全局还是单个工作区单个设定，自己别搞混就行）&lt;/p&gt;
+&lt;p&gt;{% spoiler &quot;点击显示代码&quot; %}&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;{&quot;latex-workshop.latex.tools&quot;: [	
+    {
+        &quot;name&quot;: &quot;pdflatex&quot;,
+        &quot;command&quot;: &quot;pdflatex&quot;,
+        &quot;args&quot;: [
+            &quot;-synctex=1&quot;,
+            &quot;-interaction=nonstopmode&quot;,
+            &quot;-file-line-error&quot;,
+            &quot;%DOCFILE%&quot;
+        ]
+    },
+    {
+        &quot;name&quot;: &quot;xelatex&quot;,
+        &quot;command&quot;: &quot;xelatex&quot;,
+        &quot;args&quot;: [
+            &quot;-synctex=1&quot;,
+            &quot;-interaction=nonstopmode&quot;,
+            &quot;-file-line-error&quot;,
+            &quot;%DOCFILE%&quot;
+        ]
+    },
+    {
+        &quot;name&quot;: &quot;bibtex&quot;,
+        &quot;command&quot;: &quot;bibtex&quot;,
+        &quot;args&quot;: [
+            &quot;%DOCFILE%&quot;
+        ]
+    }
+],
+&quot;latex-workshop.latex.recipes&quot;: [
+    {
+        &quot;name&quot;: &quot;xelatex&quot;,
+        &quot;tools&quot;: [
+            &quot;xelatex&quot;
+        ],
+    },
+    {
+        &quot;name&quot;: &quot;pdflatex&quot;,
+        &quot;tools&quot;: [
+            &quot;pdflatex&quot;
+        ]
+    },
+    {
+        &quot;name&quot;: &quot;xe-&amp;gt;bib-&amp;gt;xe-&amp;gt;xe&quot;,
+        &quot;tools&quot;: [
+            &quot;xelatex&quot;,
+            &quot;bibtex&quot;,
+            &quot;xelatex&quot;,
+            &quot;xelatex&quot;
+        ]
+    },
+    {
+        &quot;name&quot;: &quot;pdf-&amp;gt;bib-&amp;gt;pdf-&amp;gt;pdf&quot;,
+        &quot;tools&quot;: [
+            &quot;pdflatex&quot;,
+            &quot;bibtex&quot;,
+            &quot;pdflatex&quot;,
+            &quot;pdflatex&quot;
+        ]
+    }
+],
+&quot;latex-workshop.latex.clean.fileTypes&quot;: [
+    &quot;*.aux&quot;,
+    &quot;*.bbl&quot;,
+    &quot;*.blg&quot;,
+    &quot;*.idx&quot;,
+    &quot;*.ind&quot;,
+    &quot;*.lof&quot;,
+    &quot;*.lot&quot;,
+    &quot;*.out&quot;,
+    &quot;*.toc&quot;,
+    &quot;*.acn&quot;,
+    &quot;*.acr&quot;,
+    &quot;*.alg&quot;,
+    &quot;*.glg&quot;,
+    &quot;*.glo&quot;,
+    &quot;*.gls&quot;,
+    &quot;*.ist&quot;,
+    &quot;*.fls&quot;,
+    &quot;*.log&quot;,
+    &quot;*.fdb_latexmk&quot;
+],
+//tex文件浏览器，可选项为&quot;none&quot; &quot;browser&quot; &quot;tab&quot; &quot;external&quot;
+&quot;latex-workshop.view.pdf.viewer&quot;: &quot;tab&quot;,
+//自动编译tex文件
+&quot;latex-workshop.latex.autoBuild.run&quot;: &quot;onFileChange&quot;,
+//显示内容菜单：（1）编译文件；（2）定位游标
+&quot;latex-workshop.showContextMenu&quot;: true,
+//显示错误
+&quot;latex-workshop.message.error.show&quot;: false,
+//显示警告
+&quot;latex-workshop.message.warning.show&quot;: false,
+//从使用的包中自动补全命令和环境
+&quot;latex-workshop.intellisense.package.enabled&quot;: true,
+//设置为never，为不清除辅助文件
+&quot;latex-workshop.latex.autoClean.run&quot;: &quot;never&quot;,
+//设置vscode编译tex文档时的默认编译链
+&quot;latex-workshop.latex.recipe.default&quot;: &quot;lastUsed&quot;,
+// 用于反向同步的内部查看器的键绑定。ctrl/cmd +点击(默认)或双击
+&quot;latex-workshop.view.pdf.internal.synctex.keybinding&quot;: &quot;double-click&quot;,
+&quot;dart.flutterSdkPath&quot;: &quot;/Users/victor/development/flutter&quot;,
+&quot;editor.unicodeHighlight.ambiguousCharacters&quot;: false,
+
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;{% endspoiler %}&lt;/p&gt;
+&lt;p&gt;我又看了看，这个原先的全局配置是有些考虑不周的，比如没有双向同步等。这个全局配置还是别看了，直接用工作区的配置文件把这个全局的覆盖掉吧。直接覆盖记得删去&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;{
+      &quot;folders&quot;: [
+        {
+          &quot;path&quot;: &quot;.&quot;
+        }
+      ],
+      &quot;settings&quot;: {
+        pass
+        
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;其他事项&lt;/h2&gt;
+&lt;p&gt;主要配置就完成了，一些注意事项：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;LaTeX Workshop 默认的编译工具是 latexmk，一般不需要用到。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;code&gt;tools&lt;/code&gt; 中使用 &lt;code&gt;%DOC%&lt;/code&gt; 而非 &lt;code&gt;%DOCFILE%&lt;/code&gt; 是考虑到支持编译中文路径下的文件。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;第一个 &lt;code&gt;recipe&lt;/code&gt; 为默认的编译工具&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;引文还提到了以下这些，不过我没有应用：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;ul&gt;
+&lt;li&gt;快捷键设置
+在 VSCode 界面下按下 F1，键入“keyjson”，选择“打开键盘快捷方式(JSON)”，然后把以下代码放入：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;{
+     &quot;key&quot;: &quot;alt+s&quot;,
+     &quot;command&quot;: &quot;latex-workshop.synctex&quot;,
+     &quot;when&quot;: &quot;editorTextFocus &amp;amp;&amp;amp; !isMac&quot;
+ },
+ {
+     &quot;key&quot;: &quot;alt+b&quot;,
+     &quot;command&quot;: &quot;latex-workshop.build&quot;,
+     &quot;when&quot;: &quot;editorTextFocus &amp;amp;&amp;amp; !isMac&quot;
+ },
+ {
+     &quot;key&quot;: &quot;alt+t&quot;,
+     &quot;command&quot;: &quot;latex-workshop.kill&quot;,
+     &quot;when&quot;: &quot;editorTextFocus &amp;amp;&amp;amp; !isMac&quot;
+ },
+ {
+     &quot;key&quot;: &quot;alt+e&quot;,
+     &quot;command&quot;: &quot;latex-workshop.recipes&quot;
+ },
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这段代码的意义是将 Alt+s 绑定到正向搜索，将 Alt+b 绑定到使用默认 recipe 编译，将 Alt+t 绑定到终止编译，将 Alt+e 绑定到选择其他 recipe 编译，可以自行更换为适合自己的快捷键，只需修改“key”那一项即可。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;其他设置
+LaTeX Workshop 默认保存的时候自动编译，如果不喜欢这个设置，可以添加以下代码进入设置区：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&quot;latex-workshop.latex.autoBuild.run&quot;: &quot;never&quot;,
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;如果编译出错，插件会弹出两个很烦人的气泡，不喜欢的话可以在设置中添加以下代码：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&quot;latex-workshop.message.error.show&quot;: false,
+&quot;latex-workshop.message.warning.show&quot;: false,
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/blockquote&gt;
+&lt;h2&gt;又及：&lt;/h2&gt;
+&lt;h3&gt;part1：ctex &amp;amp; xeCJK&lt;/h3&gt;
+&lt;p&gt;ctex 和 xeCJK 的主要区别如下：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;功能范围：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;xeCJK 是一个基础的中文支持包，主要处理中文字体和标点符号的显示&lt;/li&gt;
+&lt;li&gt;ctex 是一个更全面的中文排版工具集，它在 xeCJK 的基础上提供了更多功能&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;开箱即用程度：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;xeCJK 需要手动配置字体和其他排版参数&lt;/li&gt;
+&lt;li&gt;ctex 提供了预设的中文排版格式，包括字体配置、版式设置等&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;具体功能对比：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;xeCJK：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}  % 必须手动设置字体
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;基础的中文支持&lt;/li&gt;
+&lt;li&gt;字体设置&lt;/li&gt;
+&lt;li&gt;标点符号处理&lt;/li&gt;
+&lt;li&gt;中英文间距调整&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ctex：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;\usepackage[UTF8]{ctex}  % 自动配置大部分设置
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;包含 xeCJK 的所有功能&lt;/li&gt;
+&lt;li&gt;自动配置中文字体&lt;/li&gt;
+&lt;li&gt;章节标题的中文格式&lt;/li&gt;
+&lt;li&gt;中文版式设置（如标点悬挂）&lt;/li&gt;
+&lt;li&gt;中文数字转换&lt;/li&gt;
+&lt;li&gt;提供文档类（ctexart、ctexbook 等）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;使用场景：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;如果只需要在英文文档中插入少量中文：用 xeCJK 够用&lt;/li&gt;
+&lt;li&gt;如果要编写完整的中文文档：建议用 ctex&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;举例说明：
+使用 xeCJK：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;\documentclass{article}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}
+\begin{document}
+第一章 介绍
+这是一个测试文档。
+\end{document}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;使用 ctex：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;\documentclass{ctexart}  % 或者用 \usepackage{ctex}
+\begin{document}
+第一章 介绍
+这是一个测试文档。
+\end{document}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;一般建议：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;对于正式的中文文档，优先使用 ctex，它能处理好大多数中文排版细节&lt;/li&gt;
+&lt;li&gt;如果遇到特殊需求或者想要更精细的控制，可以使用 xeCJK&lt;/li&gt;
+&lt;li&gt;在一些简单的场景下，如果 ctex 配置有问题，也可以退而求其次使用 xeCJK&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;part2：ctexart &amp;amp; article&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;\documentclass[UTF8]{ctexart}&lt;/code&gt; 和 &lt;code&gt;\documentclass{article}&lt;/code&gt; 有以下主要区别：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;字体和中文支持：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;ctexart&lt;/code&gt;：自动配置中文支持，包含中文字体设置和标点符号处理&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;article&lt;/code&gt;：默认只支持英文，需要手动添加中文支持包（如 xeCJK 或 ctex）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;章节标题格式：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;ctexart&lt;/code&gt;：使用中文格式的章节标题（如&quot;第一章&quot;）&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;article&lt;/code&gt;：使用英文格式的章节标题（如&quot;Chapter 1&quot;）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;页面布局：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;ctexart&lt;/code&gt;：采用适合中文排版的页面设置（如行距、段落间距等）&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;article&lt;/code&gt;：使用西文排版的标准设置&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;文档结构：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;ctexart&lt;/code&gt;：比如 &lt;code&gt;\maketitle&lt;/code&gt; 会生成中文格式的标题页&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;article&lt;/code&gt;：生成英文格式的标题页&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;例子：&lt;/p&gt;
+&lt;p&gt;使用 article：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;\documentclass{article}
+\usepackage{xeCJK}  % 需要手动添加中文支持
+\setCJKmainfont{Songti SC}
+
+\title{测试文档}
+\author{张三}
+\date{\today}
+
+\begin{document}
+\maketitle
+\section{引言}
+这是一个测试。
+\end{document}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;使用 ctexart：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;\documentclass[UTF8]{ctexart}
+
+\title{测试文档}
+\author{张三}
+\date{\today}
+
+\begin{document}
+\maketitle
+\section{引言}
+这是一个测试。
+\end{document}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;所以，对于中文文档：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;如果是以中文为主的文档，建议使用 &lt;code&gt;ctexart&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;如果是以英文为主、偶尔包含中文的文档，可以使用 &lt;code&gt;article&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;后续会继续完善自己的$\LaTeX$知识库。&lt;/p&gt;
+&lt;p&gt;又及：也是事情多了，记性差了。一翻找文件夹才发现暑假之前6月就整理过好多$\LaTeX$的配置和要点了，后来只顾着写文本就淡却了，不过一翻，还是记起来了～😌&lt;/p&gt;
+&lt;p&gt;本文更像是心理历程，初学者直接照此配置可能不太清晰，可以多读读参考链接，就有大概思路了熟悉了。&lt;/p&gt;
+&lt;h2&gt;参考文献：&lt;/h2&gt;
+&lt;p&gt;Levitate_.如何优雅的书写LaTeX论文.&lt;a href=&quot;https://levitate-qian.github.io/2020/07/21/latex-vscode/&quot;&gt;https://levitate-qian.github.io/2020/07/21/latex-vscode&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Marvey.使用VSCode编写LaTeX[EB/OL].https://zhuanlan.zhihu.com/p/38178015&lt;/p&gt;
+&lt;p&gt;Liam Huang.TeX Live 下载及安装说明.https://liam.page/texlive/&lt;/p&gt;
+&lt;p&gt;董晟渤.Visual Studio Code配置LaTeX教程.https://dylandong.top/posts/54e5/&lt;/p&gt;
+&lt;p&gt;CTEX开发小组.一份（不太）简短的$\LaTeX2e$介绍.https://github.com/CTeX-org&lt;/p&gt;
+&lt;p&gt;韬秧道.MacTeX 配合 Visual Studio Code 进行 LaTeX 写作.https://blog.tauyoung.top/about/&lt;/p&gt;
+</content:encoded></item><item><title>notes_The Python Book_20240418</title><link>https://zhoucourier.github.io/posts/notes_the-python-book_20240418/</link><guid isPermaLink="true">https://zhoucourier.github.io/posts/notes_the-python-book_20240418/</guid><pubDate>Sat, 30 Nov 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h2&gt;3.Packages and Builtin Functions&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;dir(): This function takes in an object and returns the &lt;em&gt;dir&lt;/em&gt;() of that object giving us the attributes of the object.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;  &amp;gt;&amp;gt;&amp;gt; name = &apos;Rob&apos;
+  &amp;gt;&amp;gt;&amp;gt; dir(name)
+  [&apos;__add__&apos;, &apos;__class__&apos;, &apos;__contains__&apos;, &apos;__delattr__&apos;, &apos;__dir__&apos;, &apos;__doc__&apos;,
+  &apos;__eq__&apos;, &apos;__format__&apos;, &apos;__ge__&apos;, &apos;__getattribute__&apos;, &apos;__getitem__&apos;,
+  &apos;__getnewargs__&apos;, &apos;__gt__&apos;, &apos;__hash__&apos;, &apos;__init__&apos;, &apos;__init_subclass__&apos;,
+  &apos;__iter__&apos;, &apos;__le__&apos;, &apos;__len__&apos;, &apos;__lt__&apos;, &apos;__mod__&apos;, &apos;__mul__&apos;, &apos;__ne__&apos;,
+  &apos;__new__&apos;, &apos;__reduce__&apos;, &apos;__reduce_ex__&apos;, &apos;__repr__&apos;, &apos;__rmod__&apos;,
+  &apos;__rmul__&apos;, &apos;__setattr__&apos;, &apos;__sizeof__&apos;, &apos;__str__&apos;, &apos;__subclasshook__&apos;,
+  &apos;capitalize&apos;, &apos;casefold&apos;, &apos;center&apos;, &apos;count&apos;, &apos;encode&apos;, &apos;endswith&apos;,
+  &apos;expandtabs&apos;, &apos;find&apos;, &apos;format&apos;, &apos;format_map&apos;, &apos;index&apos;, &apos;isalnum&apos;, &apos;isalpha&apos;,
+  &apos;isascii&apos;, &apos;isdecimal&apos;, &apos;isdigit&apos;, &apos;isidentifier&apos;, &apos;islower&apos;, &apos;isnumeric&apos;,
+  &apos;isprintable&apos;, &apos;isspace&apos;, &apos;istitle&apos;, &apos;isupper&apos;, &apos;join&apos;, &apos;ljust&apos;, &apos;lower&apos;,
+  &apos;lstrip&apos;, &apos;maketrans&apos;, &apos;partition&apos;, &apos;replace&apos;, &apos;rfind&apos;, &apos;rindex&apos;, &apos;rjust&apos;,
+  &apos;rpartition&apos;, &apos;rsplit&apos;, &apos;rstrip&apos;, &apos;split&apos;, &apos;splitlines&apos;, &apos;startswith&apos;,
+  &apos;strip&apos;, &apos;swapcase&apos;, &apos;title&apos;, &apos;translate&apos;, &apos;upper&apos;, &apos;zfill&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This code demonstrates that in Python, when you use the &lt;code&gt;dir()&lt;/code&gt; function on a string object, it returns a list of all the attributes and methods of that object. &lt;code&gt;dir()&lt;/code&gt; is a very useful built-in function for exploring an object&apos;s capabilities, or in other words, to see what attributes and methods are available for use on that object.
+In the example you provided, &lt;code&gt;name&lt;/code&gt; is a string object with the value &apos;Rob&apos;. When you call &lt;code&gt;dir(name)&lt;/code&gt;, you get a list that contains all the methods of the string object, such as &lt;code&gt;upper()&lt;/code&gt; for converting the string to uppercase, &lt;code&gt;lower()&lt;/code&gt; for converting the string to lowercase, and &lt;code&gt;split()&lt;/code&gt; for splitting the string into substrings, among others.
+Most of these methods are standard for operating on strings, while those with double underscores before and after their names, such as &lt;code&gt;__add__&lt;/code&gt; and &lt;code&gt;__len__&lt;/code&gt;, are Python&apos;s magic methods (also known as special methods). These methods typically serve special functions; for example, the &lt;code&gt;__add__&lt;/code&gt; method implements the addition operator &lt;code&gt;+&lt;/code&gt;, allowing you to concatenate two strings using &lt;code&gt;+&lt;/code&gt;.
+This list is very useful for understanding what can be done with Python strings, and it also shows the dynamic nature and flexibility of the Python language. With these methods, you can easily manipulate and work with text data.&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;4.Data Types&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;pre&gt;&lt;code&gt;&amp;lt;class &quot;str&quot;&amp;gt;
+&amp;lt;class &quot;int&quot;&amp;gt;
+&amp;lt;class &quot;float&quot;&amp;gt;
++
+-
+*
+/
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;real and imaginary parts of complex numbers&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x.real
+&amp;gt;&amp;gt;&amp;gt; x.imag
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Integers or floats can be converted into a boolean using the built-in function bool. This treats any value as 0 or 0.0 as False and any other value to be True.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x
+True
+&amp;gt;&amp;gt;&amp;gt; y = bool(0.0) 
+y
+False
+&amp;gt;&amp;gt;&amp;gt; z = bool(-10)
+&amp;gt;&amp;gt;&amp;gt; z
+True
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Surprisingly we can use the operators in this chapter on boolean variables. The key to note is that a value of True is evaluated as 1 and False as 0, so you can see examples of this below.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = True 
+&amp;gt;&amp;gt;&amp;gt; y = False
+&amp;gt;&amp;gt;&amp;gt; x + y
+1
+&amp;gt;&amp;gt;&amp;gt; x - y
+1
+&amp;gt;&amp;gt;&amp;gt; x * y
+0
+&amp;gt;&amp;gt;&amp;gt; x / y
+Traceback (most recent call last): File &quot;&amp;lt;stdin&amp;gt;&quot;, line 1, in &amp;lt;module&amp;gt;
+ZeroDivisionError: division by zero &amp;gt;&amp;gt;&amp;gt; x = True
+&amp;gt;&amp;gt;&amp;gt; y = True
+&amp;gt;&amp;gt;&amp;gt; x + y
+2
+&amp;gt;&amp;gt;&amp;gt; x - y
+0
+&amp;gt;&amp;gt;&amp;gt; x + y
+2
+&amp;gt;&amp;gt;&amp;gt; x * y
+1
+&amp;gt;&amp;gt;&amp;gt; x / y
+1.0
+&amp;gt;&amp;gt;&amp;gt; x = False
+&amp;gt;&amp;gt;&amp;gt; y = False
+&amp;gt;&amp;gt;&amp;gt; x + y
+0
+&amp;gt;&amp;gt;&amp;gt; x - y
+0
+&amp;gt;&amp;gt;&amp;gt; x * y
+0
+&amp;gt;&amp;gt;&amp;gt; x / y
+Traceback (most recent call last):
+File &quot;&amp;lt;stdin&amp;gt;&quot;, line 1, in &amp;lt;module&amp;gt; ZeroDivisionError: division by zero
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;create byte, byte arrays and memory view objects&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = b&quot;Hello World&quot;
+&amp;gt;&amp;gt;&amp;gt; x
+b&apos;Hello World&apos;
+&amp;gt;&amp;gt;&amp;gt; y = bytearray(6)
+&amp;gt;&amp;gt;&amp;gt; y
+bytearray(b&apos;\x00\x00\x00\x00\x00\x00&apos;) 
+&amp;gt;&amp;gt;&amp;gt; z = memoryview(bytes(5))
+&amp;gt;&amp;gt;&amp;gt; z
+&amp;lt;memory at 0x7fdde6fea348&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;5.Operators&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;define a variable, assigning the variable&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;It is a very subtle difference so you need to be careful with it. A simpler explanation is that == returns True if the variables being compared are equal, whereas is checks whether they are the same.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;
+&amp;gt;&amp;gt;&amp;gt; a = 1 
+&amp;gt;&amp;gt;&amp;gt; a is 1 
+True
+&amp;gt;&amp;gt;&amp;gt; a == 1 
+True
+&amp;gt;&amp;gt;&amp;gt; a = [] 
+&amp;gt;&amp;gt;&amp;gt; b = [] 
+&amp;gt;&amp;gt;&amp;gt; a is b 
+False
+&amp;gt;&amp;gt;&amp;gt; a == b 
+True
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;However, they are both lists so using the comparison statement == we return True as they are both empty lists. If we assigned a as a list and b = a we would get the following:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; a = [] 
+&amp;gt;&amp;gt;&amp;gt; b = a 
+&amp;gt;&amp;gt;&amp;gt; a is b
+True
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;pre&gt;&lt;code&gt;x/y #division
+x//y #floor division
+x%y #modulus
+x**y #exponentiation
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;6.&lt;strong&gt;Dates&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;datetime()&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; from datetime import daretime timedelta date
+&amp;gt;&amp;gt;&amp;gt; d1 = datetime(2017, 5, 16, 10, 0, 11)
+&amp;gt;&amp;gt;&amp;gt; change = timedelta(days=1, hours=2, minutes=10)
+&amp;gt;&amp;gt;&amp;gt; d2 = date.today()
+&amp;gt;&amp;gt;&amp;gt; d3 = datetime.datetime.now()
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;7.Lists&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;pop&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; stuff.pop() #removes the last item of the list
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;append&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; stuff.append(9) #add an element to the end of the list
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;remove&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; stuff.remove(9) # by using the attribute remove,remove 9 from the list,specify the name of the item we wanted to remove
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;count&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; count_list = [1,1,1,2,3,4,4,5,6,9,9,9] #get the count of in the list
+&amp;gt;&amp;gt;&amp;gt; count_list.count(1)
+3
+&amp;gt;&amp;gt;&amp;gt; count_list.count(4)
+2
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;reverse&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; count_list.reverse() #reverses the elements in a list
+&amp;gt;&amp;gt;&amp;gt; count_list
+[9, 9, 9, 6, 5, 4, 4, 3, 2, 1, 1, 1]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;sort&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; count_list.sort() #we can only use the sort method on a list of numeric values
+&amp;gt;&amp;gt;&amp;gt; count_list
+[1, 1, 1, 2, 3, 4, 4, 5, 6, 9, 9, 9]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;len&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; len(stuff) #get the length of the list
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;used negative indexing to choose item in a list&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; stuff[-1]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;choose element&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; stuff[1:3] #take from the element in index 1 in the list and show up to but not including element in index 3 in the list
+&amp;gt;&amp;gt;&amp;gt; stuff[1:] #select everything except the first element
+&amp;gt;&amp;gt;&amp;gt; stuff #select everything,shows the full list
+&amp;gt;&amp;gt;&amp;gt; new_stuff = stuff[-1:]
+&amp;gt;&amp;gt;&amp;gt; new_stuff = stuff[:-1]
+&amp;gt;&amp;gt;&amp;gt; stuff[1:8:2]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;boolean&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; 9 in stuff #If the value is in we get back a boolean value True or False.
+True
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;copy&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; new_stuff = stuff.copy() #take a copy of the list
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;clear&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; stuff.clear() #simply put this method clears the list of all its content
+&amp;gt;&amp;gt;&amp;gt; stuff
+[]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;select&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = range(1,7,2)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;obtain the start, stop and step of the range object alongside the count and index&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = range(7)
+&amp;gt;&amp;gt;&amp;gt; x = x[1:]
+&amp;gt;&amp;gt;&amp;gt; x
+range(1, 7)
+&amp;gt;&amp;gt;&amp;gt; x.start
+1
+&amp;gt;&amp;gt;&amp;gt; x.stop
+7
+&amp;gt;&amp;gt;&amp;gt; x.step
+1
+&amp;gt;&amp;gt;&amp;gt; x.index(1)
+0
+&amp;gt;&amp;gt;&amp;gt; x.count(1)
+1
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;8.&lt;strong&gt;Tuples&lt;/strong&gt;&lt;/h2&gt;
+&lt;p&gt;You access them in exactly the same way and many things we covered in lists are relevant to tuples, the big difference is tuples can’t be modified.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; numbers = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+&amp;gt;&amp;gt;&amp;gt; numbers
+(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;namely count&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; new_numbers = (1, 2, 2, 2, 5, 5, 7, 9, 9, 10)
+&amp;gt;&amp;gt;&amp;gt; new_numbers.count(2)
+3
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;index&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; new_numbers = (1, 2, 2, 2, 5, 5, 7, 9, 9, 10)
+&amp;gt;&amp;gt;&amp;gt; new_numbers.index(2)
+1
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;9.&lt;strong&gt;Dictionaries&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;definition&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; personal_details = {}
+&amp;gt;&amp;gt;&amp;gt; personal_details[&quot;first name&quot;] = &quot;Rob&quot;
+&amp;gt;&amp;gt;&amp;gt; personal_details[&quot;surname&quot;] = &quot;Mastrodomenico&quot;
+&amp;gt;&amp;gt;&amp;gt; personal_details[&quot;gender&quot;] = &quot;Male&quot;
+&amp;gt;&amp;gt;&amp;gt; personal_details[&quot;favourite_food&quot;] = &quot;Pizza&quot;
+&amp;gt;&amp;gt;&amp;gt; personal_details
+{&quot;first name&quot;: &quot;Rob&quot;, &quot;favourite_food&quot;: &quot;Pizza&quot;, &quot;surname&quot;: &quot;Mastrodomenico&quot;, &quot;gender&quot;: &quot;Male&quot;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;or&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; person_details = dict(first_name=&quot;Rob&quot;, surname=&quot;Mastrodomenico&quot;,gender=&quot;Male&quot;, favourite_food=&quot;Pizza&quot;)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;or&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; personal_details = {&quot;first name&quot;: &quot;Rob&quot;, &quot;surname&quot;: &quot;Mastrodomenico&quot;,&quot;gender&quot;: &quot;Male&quot;, &quot;favourite_food&quot;: &quot;Pizza&quot;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;or&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; personal_details = dict([(&quot;first name&quot;, &quot;Rob&quot;), (&quot;surname&quot;, &quot;Mastrodomenico&quot;), (&quot;gender&quot;, &quot;Male&quot;), (&quot;favourite_food&quot;, &quot;Pizza&quot;)])
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;or&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;#using the fromkeys method.
+&amp;gt;&amp;gt;&amp;gt; x = (&apos;key1&apos;, &apos;key2&apos;, &apos;key3&apos;)
+&amp;gt;&amp;gt;&amp;gt; y = 0
+&amp;gt;&amp;gt;&amp;gt; res = dict.fromkeys(x, y)
+&amp;gt;&amp;gt;&amp;gt; res
+{&apos;key1&apos;: 0, &apos;key2&apos;: 0, &apos;key3&apos;: 0}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;deal with it in a more sophisticated way: use a try except statement.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; personal_details = dict([(&quot;first name&quot;, &quot;Rob&quot;), (&quot;surname&quot;, &quot;Mastrodomenico&quot;),
+(&quot;gender&quot;, &quot;Male&quot;), (&quot;favourite_food&quot;, &quot;Pizza&quot;)])
+&amp;gt;&amp;gt;&amp;gt; personal_details
+{&quot;first name&quot;: &quot;Rob&quot;, &quot;surname&quot;: &quot;Mastrodomenico&quot;, &quot;favourite_food&quot;: &quot;Pizza&quot;,
+&quot;gender&quot;: &quot;Male&quot;}
+&amp;gt;&amp;gt;&amp;gt; try:
+... 		age = personal_details[&quot;age&quot;]
+... except KeyError:
+... 		age = None
+...
+&amp;gt;&amp;gt;&amp;gt; age
+&amp;gt;&amp;gt;&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;pop&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; personal_details
+{&apos;first name&apos;: &apos;Rob&apos;, &apos;surname&apos;: &apos;Mastrodomenico&apos;, &apos;gender&apos;: &apos;Male&apos;, &apos;favourite_food&apos;:
+ &apos;Pizza&apos;}
+&amp;gt;&amp;gt;&amp;gt; personal_details.pop(&apos;gender&apos;)
+&apos;Male&apos;
+&amp;gt;&amp;gt;&amp;gt; personal_details
+{&apos;first name&apos;: &apos;Rob&apos;, &apos;surname&apos;: &apos;Mastrodomenico&apos;, &apos;favourite_food&apos;: &apos;Pizza&apos;}
+&amp;gt;&amp;gt;&amp;gt; personal_details.popitem()
+(&apos;favourite_food&apos;, &apos;Pizza&apos;)
+&amp;gt;&amp;gt;&amp;gt; personal_details
+{&apos;first name&apos;: &apos;Rob&apos;, &apos;surname&apos;: &apos;Mastrodomenico&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;del: we pass the dictionary name and key combination to remove that key value pair from the dictionary&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; del personal_details[&apos;gender&apos;]
+&amp;gt;&amp;gt;&amp;gt; personal_details
+{&apos;first name&apos;: &apos;Rob&apos;, &apos;surname&apos;: &apos;Mastrodomenico&apos;, &apos;favourite_food&apos;: &apos;Pizza&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Earlier we mentioned how if we assign one list to another the changes are reflected. The same is true for dictionaries.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; his_details = personal_details
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;If we want to take a copy of a dictionary and independently make changes to it we can use the copy method in a similar way that we did with lists.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; his_details = personal_details.copy()
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;clear out all contents of dictionary using the clear method&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; personal_details.clear()
+&amp;gt;&amp;gt;&amp;gt; personal_details
+{}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;access all keys and values from a &lt;code&gt;dictionary&lt;/code&gt; using the following methods&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; personal_details.items()
+dict_items([(&apos;first name&apos;, &apos;Rob&apos;), (&apos;surname&apos;, &apos;Mastrodomenico&apos;), (&apos;gender&apos;, &apos;Male&apos;),
+ (&apos;favourite_food&apos;, &apos;Pizza&apos;)])
+&amp;gt;&amp;gt;&amp;gt; personal_details.keys()
+dict_keys([&apos;first name&apos;, &apos;surname&apos;, &apos;gender&apos;, &apos;favourite_food&apos;])
+&amp;gt;&amp;gt;&amp;gt; personal_details.values()
+dict_values([&apos;Rob&apos;, &apos;Mastrodomenico&apos;, &apos;Male&apos;, &apos;Pizza&apos;])
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;The objects that we return can be iterated over and this is covered later when we introduce loops. However if you want to access them like we would a &lt;strong&gt;list&lt;/strong&gt; we can cast them as such and access the relevant index positions.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; list(personal_details.items())[0]
+(&apos;first name&apos;, &apos;Rob&apos;)
+&amp;gt;&amp;gt;&amp;gt; list(personal_details.keys())[-1]
+&apos;favourite_food&apos;
+&amp;gt;&amp;gt;&amp;gt; list(personal_details.values())[:-1]
+[&apos;Rob&apos;, &apos;Mastrodomenico&apos;, &apos;Male&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;10.&lt;strong&gt;Sets&lt;/strong&gt;&lt;/h2&gt;
+&lt;p&gt;They are also &lt;em&gt;&lt;strong&gt;unordered&lt;/strong&gt;&lt;/em&gt; and cannot be changed.&lt;/p&gt;
+&lt;p&gt;Here, we can see that &lt;em&gt;&lt;strong&gt;the ordering of the set doesn’t resemble&lt;/strong&gt;&lt;/em&gt; what we put into it.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;create&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;#use the curly brackets
+&amp;gt;&amp;gt;&amp;gt; names = {&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;, 1, 2, 3}
+&amp;gt;&amp;gt;&amp;gt; names
+{1, 2, 3, &apos;Wanda&apos;, &apos;Peter&apos;, &apos;Tony&apos;, &apos;Natasha&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;or&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;#use the set builtin function
+&amp;gt;&amp;gt;&amp;gt; names = set((&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;, 1, 2, 3))
+&amp;gt;&amp;gt;&amp;gt; names
+{1, 2, 3, &apos;Wanda&apos;, &apos;Peter&apos;, &apos;Tony&apos;, &apos;Natasha&apos;}
+&amp;gt;&amp;gt;&amp;gt; names = set([&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;, 1, 2, 3])
+&amp;gt;&amp;gt;&amp;gt; names
+{1, 2, 3, &apos;Natasha&apos;, &apos;Peter&apos;, &apos;Tony&apos;, &apos;Wanda&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;or&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;#pass in a string using the curly brackets you retain the full string in but when passed in using set the string is split into the individual characters. Again note when the characters are split there is no ordering to them.
+
+&amp;gt;&amp;gt;&amp;gt; names = {&apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; names
+{&apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; names = set(&apos;Wanda&apos;)
+&amp;gt;&amp;gt;&amp;gt; names
+{&apos;n&apos;, &apos;a&apos;, &apos;W&apos;, &apos;d&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;notice: add &lt;code&gt;dic&lt;/code&gt;,&lt;code&gt; list&lt;/code&gt;,&lt;code&gt; tuple&lt;/code&gt; and &lt;code&gt;set&lt;/code&gt; to the &lt;code&gt;set&lt;/code&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; my_set = {&apos;Tony&apos;,&apos;Wanda&apos;, 1, 2, (1,2,3)}
+&amp;gt;&amp;gt;&amp;gt; my_set
+{&apos;Wanda&apos;, 1, 2, &apos;Tony&apos;, (1, 2, 3)}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The reason we can include the &lt;strong&gt;tuple&lt;/strong&gt; over the &lt;code&gt;dictionary&lt;/code&gt;,&lt;code&gt; list&lt;/code&gt; and &lt;code&gt;set&lt;/code&gt; is that the tuple cannot be changed so is supported in a set.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;We can see if the value is in the &lt;code&gt;set&lt;/code&gt; by using the following syntax:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt; &amp;gt;&amp;gt;&amp;gt; &apos;Tony&apos; in names True
+ &amp;gt;&amp;gt;&amp;gt; &apos;Steve&apos; in names False
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;add&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; names.add(&apos;Steve&apos;)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;That aspect of &lt;strong&gt;not having duplicate values&lt;/strong&gt; within the set is useful if we want to have a unique representation of values where we could have duplicates. For example, you could imagine a long &lt;code&gt;list&lt;/code&gt; with lots of repeated values and you just want the unique values within it as we show below.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; days = [&apos;Monday&apos;, &apos;Monday&apos;, &apos;Tuesday&apos;, &apos;Wednesday&apos;,
+            &apos;Sunday&apos;, &apos;Sunday&apos;]
+&amp;gt;&amp;gt;&amp;gt; days_set = set(days)
+&amp;gt;&amp;gt;&amp;gt; days_set
+{&apos;Monday&apos;, &apos;Wednesday&apos;, &apos;Sunday&apos;, &apos;Tuesday&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;operate on multiple sets, obtain the unique value between two sets&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;#use the | operator
+&amp;gt;&amp;gt;&amp;gt; names = {&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; names
+{&apos;Wanda&apos;, &apos;Natasha&apos;, &apos;Peter&apos;, &apos;Tony&apos;}
+&amp;gt;&amp;gt;&amp;gt; more_names = {&apos;Steve&apos;, &apos;Peter&apos;, &apos;Carol&apos;, &apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; more_names
+{&apos;Wanda&apos;, &apos;Peter&apos;, &apos;Steve&apos;, &apos;Carol&apos;}
+&amp;gt;&amp;gt;&amp;gt; names | more_names
+{&apos;Wanda&apos;, &apos;Peter&apos;, &apos;Tony&apos;, &apos;Carol&apos;, &apos;Steve&apos;, &apos;Natasha&apos;}
+
+#use the set method union
+&amp;gt;&amp;gt;&amp;gt; names.union(more_names)
+{&apos;Wanda&apos;, &apos;Peter&apos;, &apos;Tony&apos;, &apos;Carol&apos;, &apos;Steve&apos;, &apos;Natasha&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;achieve the same result as the list is converted into a set&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Now where we used union and the | operator if we want to find out what values are in all sets we use the &lt;code&gt;intersection&lt;/code&gt; method or the &lt;code&gt;&amp;amp;&lt;/code&gt; operator.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; names = {&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; more_names = {&apos;Steve&apos;, &apos;Peter&apos;, &apos;Carol&apos;, &apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; names &amp;amp; more_names
+{&apos;Wanda&apos;, &apos;Peter&apos;}
+&amp;gt;&amp;gt;&amp;gt; names.intersection(more_names)
+{&apos;Wanda&apos;, &apos;Peter&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;we can add non-sets into the intersection method&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;look at the differences between two or more sets, then we can use the &lt;code&gt;difference&lt;/code&gt; method or the &lt;code&gt;−&lt;/code&gt; operator&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; names - more_names
+{&apos;Natasha&apos;, &apos;Tony&apos;}
+&amp;gt;&amp;gt;&amp;gt; names.difference(more_names)
+{&apos;Natasha&apos;, &apos;Tony&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The manner in which difference is applied for more than one comparison is to &lt;strong&gt;work left to right&lt;/strong&gt; so we first look at the difference between names and more_names and then look at the difference between this result and even_more_names.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;use the symmetric_difference method or the &lt;code&gt;^&lt;/code&gt; operator&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; names ^ more_names
+{&apos;Carol&apos;, &apos;Tony&apos;, &apos;Steve&apos;, &apos;Natasha&apos;}
+&amp;gt;&amp;gt;&amp;gt; names.symmetric_difference(more_names)
+{&apos;Carol&apos;, &apos;Tony&apos;, &apos;Steve&apos;, &apos;Natasha&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;return back the elements that are &lt;strong&gt;in either set but not in both&lt;/strong&gt;, so its like the or method but doesn’t include any common values.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;isdisjoint method&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; names.isdisjoint(more_names)
+False
+&amp;gt;&amp;gt;&amp;gt; more_names = {&apos;Steve&apos;, &apos;Bruce&apos;, &apos;Carol&apos;, &apos;Sue&apos;}
+&amp;gt;&amp;gt;&amp;gt; names.isdisjoint(more_names)
+True
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;issubset&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;issuperset&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;pop&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;remove&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;discard&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;clear&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;update&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; names = {&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; names
+{&apos;Wanda&apos;, &apos;Natasha&apos;, &apos;Peter&apos;, &apos;Tony&apos;}
+&amp;gt;&amp;gt;&amp;gt; more_names = {&apos;Steve&apos;, &apos;Peter&apos;, &apos;Carol&apos;, &apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; more_names
+{&apos;Steve&apos;, &apos;Peter&apos;, &apos;Carol&apos;, &apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; names | more_names
+{&apos;Carol&apos;, &apos;Peter&apos;, &apos;Steve&apos;, &apos;Natasha&apos;, &apos;Wanda&apos;, &apos;Tony&apos;}
+&amp;gt;&amp;gt;&amp;gt; names
+{&apos;Tony&apos;, &apos;Peter&apos;, &apos;Wanda&apos;, &apos;Natasha&apos;}
+&amp;gt;&amp;gt;&amp;gt; more_names
+{&apos;Carol&apos;, &apos;Peter&apos;, &apos;Steve&apos;, &apos;Wanda&apos;}
+&amp;gt;&amp;gt;&amp;gt; names.update(more_names)
+&amp;gt;&amp;gt;&amp;gt; names
+{&apos;Carol&apos;, &apos;Peter&apos;, &apos;Steve&apos;, &apos;Natasha&apos;, &apos;Wanda&apos;, &apos;Tony&apos;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The big difference here is that when you use the &lt;code&gt;|&lt;/code&gt; operator you don’t change either of the sets, however using the &lt;code&gt;update&lt;/code&gt; method changes the set that you have used the method for so in this case the &lt;code&gt;names&lt;/code&gt; set is now the result of &lt;code&gt;names&lt;/code&gt; &lt;code&gt;|&lt;/code&gt; &lt;code&gt;more_names&lt;/code&gt;.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;frozen set&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; frozen_names = frozenset({&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;})
+&amp;gt;&amp;gt;&amp;gt; frozen_names
+frozenset({&apos;Tony&apos;, &apos;Peter&apos;, &apos;Wanda&apos;, &apos;Natasha&apos;})
+&amp;gt;&amp;gt;&amp;gt; frozen_names = frozenset([&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;])
+&amp;gt;&amp;gt;&amp;gt; frozen_names
+frozenset({&apos;Tony&apos;, &apos;Peter&apos;, &apos;Wanda&apos;, &apos;Natasha&apos;})
+&amp;gt;&amp;gt;&amp;gt; frozen_names = frozenset((&apos;Tony&apos;,&apos;Peter&apos;,&apos;Natasha&apos;,&apos;Wanda&apos;))
+&amp;gt;&amp;gt;&amp;gt; frozen_names
+frozenset({&apos;Tony&apos;, &apos;Peter&apos;, &apos;Wanda&apos;, &apos;Natasha&apos;})
+&amp;gt;&amp;gt;&amp;gt; frozen_names = frozenset(&apos;Tony&apos;)
+&amp;gt;&amp;gt;&amp;gt; frozen_names
+frozenset({&apos;T&apos;, &apos;y&apos;, &apos;n&apos;, &apos;o&apos;})
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The frozen set is what the tuple is to a list in that it cannot be altered&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;11.&lt;strong&gt;Loops, if, Else, and While&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;if&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;else&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;elif&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;list&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; list[0][2]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;for in&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;while&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;12.&lt;strong&gt;Strings&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;use an &lt;code&gt;escape sequence&lt;/code&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; single_quote_string = &apos;string with a \&apos; single quote&apos;
+&amp;gt;&amp;gt;&amp;gt; single_quote_string
+&quot;string with a &apos; single quote&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;We can get away with not using &lt;code&gt;escape sequences&lt;/code&gt; if we use triple quotes. So we can rewrite the previous using &lt;code&gt;triple quotes&lt;/code&gt; as follows:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; single_quote_string = &quot;&quot;&quot;string with a &apos; single quote&quot;&quot;&quot;
+&amp;gt;&amp;gt;&amp;gt; single_quote_string
+&quot;string with a &apos; single quote&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;typing &lt;code&gt;backslash n&lt;/code&gt; gives us a carriage return in our string. But what if we want forward &lt;code&gt;slash n&lt;/code&gt; in our string, we can use what is called a &lt;code&gt;raw string&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; raw_string = r&quot;This has a \n in it&quot; 
+&amp;gt;&amp;gt;&amp;gt; raw_string
+&quot;This has a \\n in it&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;or&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; not_raw_string = &quot;This has a \\n in it&quot; 
+&amp;gt;&amp;gt;&amp;gt; not_raw_string
+&quot;This has a \\n in it&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;In both examples when we show the content of the string it has an extra forward slash but when it is printed this disappears. And yes if you wanted an extra slash in there just use three slashes.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; not_raw_string = &quot;This has a \\\n in it&quot; 
+&amp;gt;&amp;gt;&amp;gt; not_raw_string
+&quot;This has a \\\n in it&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;select element&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;boolean&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;put a variable into our string we need only define the position in the string using curly brackets and then using the format method with the arguments passed in they get assigned to the appropriate positions.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; first_name = &quot;Rob&quot;
+&amp;gt;&amp;gt;&amp;gt; last_name = &quot;Mastrodomenico&quot;
+&amp;gt;&amp;gt;&amp;gt; name = &quot;First name: {}, Last name: {}&quot;.format(first_name, last_name) &amp;gt;&amp;gt;&amp;gt; name
+&quot;First name: Rob, Last name: Mastrodomenico&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;We can also give the positions in the curly brackets to where we want the variables assigned, so we could write the following:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;  &amp;gt;&amp;gt;&amp;gt; first_name = &quot;Rob&quot;
+&amp;gt;&amp;gt;&amp;gt; last_name = &quot;Mastrodomenico&quot;
+&amp;gt;&amp;gt;&amp;gt; name = &quot;First name: {1}, Last name: {0}&quot;.format(first_name, last_name) 
+&amp;gt;&amp;gt;&amp;gt; name
+&amp;gt;&amp;gt;&amp;gt; &quot;First name: Mastrodomenico, Last name: Rob&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;That is wrong but you get the point. We can also define each value as a variable and pass that variable name in the curly brackets.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;  &amp;gt;&amp;gt;&amp;gt; first_name = &quot;Rob&quot;
+&amp;gt;&amp;gt;&amp;gt; last_name = &quot;Mastrodomenico&quot;
+&amp;gt;&amp;gt;&amp;gt; name = &quot;First name: {f}, Last name: {l}&quot;.format(f=first_name, l=last_name)
+&amp;gt;&amp;gt;&amp;gt; name
+&quot;First name: Rob, Last name: Mastrodomenico&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;convert a string to all uppercase letters and then all lowercase letters&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; name.lower()
+&quot;rob mastrodomenico&quot;
+&amp;gt;&amp;gt;&amp;gt; name.upper()
+&quot;ROB MASTRODOMENICO&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;split up strings&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; name = &quot;Rob Mastrodomenico&quot;
+&amp;gt;&amp;gt;&amp;gt; name.split(&quot; &quot;)
+[&quot;Rob&quot;, &quot;Mastrodomenico&quot;]
+&amp;gt;&amp;gt;&amp;gt; first_name, last_name = name.split(&quot; &quot;)
+&amp;gt;&amp;gt;&amp;gt; first_name
+&quot;Rob&quot;
+&amp;gt;&amp;gt;&amp;gt; last_name
+&quot;Mastrodomenico&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;a comma separated string which you may find in a &lt;code&gt;csv file&lt;/code&gt; can be split into the variables it contains&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; match_details = &quot;Manchester United,Arsenal,2,0&quot;
+&amp;gt;&amp;gt;&amp;gt; match_details
+&quot;Manchester United,Arsenal,2,0&quot;
+&amp;gt;&amp;gt;&amp;gt; match_details.split(&quot;,&quot;)
+[&quot;Manchester United&quot;, &quot;Arsenal&quot;, &quot;2&quot;, &quot;0&quot;]
+&amp;gt;&amp;gt;&amp;gt; home_team, away_team = match_details.split(&quot;,&quot;)[0:2]
+&amp;gt;&amp;gt;&amp;gt; home_team
+&quot;Manchester United&quot;
+&amp;gt;&amp;gt;&amp;gt; away_team
+&quot;Arsenal&quot;
+&amp;gt;&amp;gt;&amp;gt; home_goals, away_goals = match_details.split(&quot;,&quot;)[2:4]
+&amp;gt;&amp;gt;&amp;gt; home_goals
+&quot;2&quot;
+&amp;gt;&amp;gt;&amp;gt; away_goals
+&quot;0&quot;
+
+#replace all the commas with colons
+&amp;gt;&amp;gt;&amp;gt; match_details = &quot;Manchester United,Arsenal,2,0&quot;
+&amp;gt;&amp;gt;&amp;gt; match_details
+&quot;Manchester United,Arsenal,2,0&quot;
+&amp;gt;&amp;gt;&amp;gt; match_details.replace(&quot;,&quot;,&quot;:&quot;)
+&quot;Manchester United:Arsenal:2:0&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;apply the &lt;strong&gt;join method&lt;/strong&gt; on the string containing just the &lt;code&gt;comma&lt;/code&gt; and it then creates &lt;code&gt;a string of the values&lt;/code&gt; in the &lt;code&gt;list&lt;/code&gt; separated by the string that we applied the method on.&lt;/p&gt;
+&lt;p&gt;This is a very useful method when it comes to &lt;strong&gt;creating strings from lists separated by a common value&lt;/strong&gt;.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; details = [&apos;Manchester United&apos;, &apos;Arsenal&apos;, &apos;2&apos;, &apos;0&apos;]
+&amp;gt;&amp;gt;&amp;gt; match_details = &apos;,&apos;.join(details)
+&amp;gt;&amp;gt;&amp;gt; match_details
+&apos;Manchester United,Arsenal,2,0&apos;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;len&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;13.&lt;strong&gt;Regular Expressions&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;package re&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;finding all the characters&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; import re
+&amp;gt;&amp;gt;&amp;gt; name = &apos;Rob Mastrodomenico&apos;
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;[a-m]&quot;, name)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;b&apos;, &apos;a&apos;, &apos;d&apos;, &apos;m&apos;, &apos;e&apos;, &apos;i&apos;, &apos;c&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;find the integer values 0–9 within a sequence&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt = &apos;Find all numerical values like 1, 2, 3&apos; 
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;\d&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;1&apos;, &apos;2&apos;, &apos;3&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;[0-9]&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;1&apos;, &apos;2&apos;, &apos;3&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt = &apos;Find all numerical values like 1, 2, 3, 3&apos;
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;[0-9]&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;1&apos;, &apos;2&apos;, &apos;3&apos;, &apos;3&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;\d&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;1&apos;, &apos;2&apos;, &apos;3&apos;, &apos;3&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;look for specific patterns&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt = &quot;hello world&quot;
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;he..o&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;hello&apos;]
+&amp;gt;&amp;gt;&amp;gt; txt = &quot;hello helpo hesoo&quot; 
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;he..o&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;hello&apos;, &apos;helpo&apos;, &apos;hesoo&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;search specifically on the start of the string&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt =&apos;starts at the end&apos;
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;^start&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;start&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;look at the last word in the string by using ending the searched string with the $ sign&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt = &apos;the last word is end&apos;
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;end$&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;end&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;find the occurrences of ai followed by 0 or more x values&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt = &quot;The rain in Spain falls mainly in the plain!&quot; 
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;aix*&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;ai&apos;, &apos;ai&apos;, &apos;ai&apos;, &apos;ai&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;Expanding on the previous example you can find the number of instances of the string ai followed by one or more x by adding the + symbol. Applying that to the same string as before gives us the result of an empty string as we don’t have aix within it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; import re
+&amp;gt;&amp;gt;&amp;gt; txt = &quot;The rain in Spain falls mainly in the plain!&quot; 
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;aix+&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;a specified number of characters, use curly brackets containing the number of instances we are interested in&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt = &apos;The cow said moo&apos;
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;mo{2}&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;moo&apos;]
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;moo&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;moo&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;use the | symbol between the two strings, to find one or another value&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt = &quot;The Avengers are earths mightiest heroes go Avengers&quot; 
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;Avengers|heroes&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;Avengers&apos;, &apos;heroes&apos;, &apos;Avengers&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;use special sequences (returns the whitespace)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; txt = &quot;Is there whitespace&quot;
+&amp;gt;&amp;gt;&amp;gt; x = re.findall(&quot;\s&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos; &apos;, &apos; &apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;There are other special sequences that we can use, they are listed as follows:
+● \A: This matches if the characters defined are at the beginning of the string &quot;\AIt&quot;
+● \b: This matches if the characters defined are at the beginning or at the end of a word
+&quot;\bain&quot; r&quot;ain\b&quot;
+● \B Returns a match where the specified characters are present, but NOT at the beginning
+(or at the end) of a word (the &quot;r&quot; in the beginning is making sure that the string is being
+treated as a &quot;raw string&quot;) r&quot;\Bain&quot; r&quot;ain\B&quot;
+● \d Returns a match where the string contains digits (numbers from 0-9) &quot;\d&quot;
+● \D Returns a match where the string DOES NOT contain digits &quot;\D&quot;
+● \s Returns a match where the string contains a white space character &quot;\s&quot;
+● \S Returns a match where the string DOES NOT contain a white space character &quot;\S&quot;
+● \w Returns a match where the string contains any word characters (characters from a
+to Z, digits from 0-9, and the underscore _ character) &quot;\w&quot;
+● \W Returns a match where the string DOES NOT contain any word characters &quot;\W&quot;
+● \Z Returns a match if the specified characters are at the end of the string&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;split method&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = re.split(&quot;\s&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;The&apos;, &apos;rain&apos;, &apos;in&apos;, &apos;Spain&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;specify the number of times we want the split to be done by using the maxsplit argument&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = re.split(&quot;\s&quot;, txt, maxsplit=1)
+&amp;gt;&amp;gt;&amp;gt; x
+&amp;gt;&amp;gt;&amp;gt; x = re.split(&quot;\s&quot;, txt, maxsplit=2)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;The&apos;, &apos;rain&apos;, &apos;in Spain&apos;]
+&amp;gt;&amp;gt;&amp;gt; x = re.split(&quot;\s&quot;, txt, maxsplit=3)
+&amp;gt;&amp;gt;&amp;gt; x
+[&apos;The&apos;, &apos;rain&apos;, &apos;in&apos;, &apos;Spain&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;replace on a string&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = re.sub(&quot;\s&quot;, &quot;9&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x
+&apos;The9rain9in9Spain&apos;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;combine&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = re.sub(&quot;\s&quot;, &quot;9&quot;, txt, 1)
+&amp;gt;&amp;gt;&amp;gt; x
+&apos;The9rain in Spain&apos;
+&amp;gt;&amp;gt;&amp;gt; x = re.sub(&quot;\s&quot;, &quot;9&quot;, txt, 2)
+&amp;gt;&amp;gt;&amp;gt; x
+&apos;The9rain9in Spain&apos;
+&amp;gt;&amp;gt;&amp;gt; x = re.sub(&quot;\s&quot;, &quot;9&quot;, txt, 3)
+&amp;gt;&amp;gt;&amp;gt; x
+&apos;The9rain9in9Spain&apos;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;span&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; x = re.search(&quot;ai&quot;, txt)
+&amp;gt;&amp;gt;&amp;gt; x.span()
+(5, 7)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;14.Dealing with Files&lt;/h2&gt;
+&lt;p&gt;^&lt;/p&gt;
+&lt;h2&gt;15.&lt;strong&gt;Functions and Classes&lt;/strong&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;define a function called lottery: use the command def followed by the name that you want to give the function&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;def lottery(min, max):
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Classes: can be very powerful objects which allow us to bundle together lots of functions and variables&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; class MyClass:
+... 		x = 10
+...
+&amp;gt;&amp;gt;&amp;gt; mc = MyClass()
+&amp;gt;&amp;gt;&amp;gt; mc.x
+10
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;create an init method using &lt;code&gt;__init__&lt;/code&gt; this initialiser&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; class Lottery:
+...    def __init__(self, min=1, max=59, draw_length=7): self.min = min
+...        self.max = max
+...        self.draw_length = draw_length
+...    def lottery(self):
+...        #codes
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;in this code, we define the class in the way we did before and call it Lottery. Next, we create an init method using &lt;strong&gt;init&lt;/strong&gt; this initialiser is called when we define the class so we can pass in arguments from here that can be used within the class. Note that we can use the standard defaults but these are then assigned to the class by using the self-dot syntax which allows that value to be part of class and then allowed to be used anywhere within the class. We can create the class in the following example:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; l = Lottery()
+&amp;gt;&amp;gt;&amp;gt; l.lottery()
+&amp;gt;&amp;gt;&amp;gt; l = Lottery(1,49,6)
+&amp;gt;&amp;gt;&amp;gt; l.lottery()
+&amp;gt;&amp;gt;&amp;gt; l = Lottery(draw_length=8)
+&amp;gt;&amp;gt;&amp;gt; l.lottery()
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;import the package sys and look at the sys.path list&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; import sys
+&amp;gt;&amp;gt;&amp;gt; sys.path
+[&apos;&apos;, &apos;/Users/rob/anaconda3/lib/python37.zip&apos;,
+ &apos;/Users/rob/anaconda3/lib/python3.7&apos;,
+ &apos;/Users/rob/anaconda3/lib/python3.7/lib-dynload&apos;,
+&apos;/Users/rob/anaconda3/lib/python3.7/site-packages&apos;,
+&apos;/Users/rob/anaconda3/lib/python3.7/site-packages/aeosa&apos;]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;import the contents of the lottery.py file.&lt;/p&gt;
+&lt;p&gt;If we create a file called import_lottery.py in the same directory as the lottery.py we can run the Lottery class as follows:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;gt;&amp;gt;&amp;gt; from lottery import *
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+</content:encoded></item><item><title>关于LaTeX尾注</title><link>https://zhoucourier.github.io/posts/%E5%B0%BE%E6%B3%A8/</link><guid isPermaLink="true">https://zhoucourier.github.io/posts/%E5%B0%BE%E6%B3%A8/</guid><pubDate>Sat, 30 Nov 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h3&gt;edition1&lt;/h3&gt;
+&lt;p&gt;要将尾注的数字加上中括号，您可以自定义一个新的脚注命令。这里是一种实现方式：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;在文档的导言区（preamble）添加以下代码：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;\usepackage{etoolbox}
+\renewcommand{\thefootnote}{[\arabic{footnote}]}
+\makeatletter
+\patchcmd{\@makefntext}{%
+  \hss\@makefnmark
+}{%
+  \hss\@makefnmark\enspace
+}{}{}
+\makeatother
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ol&gt;
+&lt;li&gt;然后在正文中使用 &lt;code&gt;\footnote&lt;/code&gt; 命令时，就会自动在脚注中显示带中括号的数字。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;例如：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;这是一个示例句子\footnote{这是脚注内容}。
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这将产生一个带有 &quot;[1]&quot; 样式的脚注。&lt;/p&gt;
+&lt;p&gt;如果您只想在特定的脚注中使用中括号，而不是全局更改，您可以定义一个新的命令：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;\newcommand{\bracketfootnote}[1]{\footnote{[\arabic{footnote}] #1}}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;然后在需要使用带中括号的脚注时使用此命令：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;这是一个示例句子\bracketfootnote{这是带中括号的脚注内容}。
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这样，您就可以灵活地在带中括号和不带中括号的脚注之间切换了。&lt;/p&gt;
+&lt;h3&gt;edition2&lt;/h3&gt;
+&lt;p&gt;明白了，您希望能够为尾注指定特定的数字，而不是自动递增的编号。我们可以进一步修改自定义命令来实现这一点。以下是一种可行的方法：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;在导言区定义修改后的自定义命令：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;\usepackage{hyperref}  % 如果需要超链接功能
+
+\newcommand{\myendnote}[2]{%
+    \textsuperscript{[#1]}%
+    \hypertarget{endnote:#1}{}%
+    \expandafter\gdef\csname endnote#1\endcsname{#2}%
+}
+
+\newcommand{\printmyendnotes}{%
+    \begin{enumerate}
+    \foreach \x in {1,...,9} {%
+        \ifcsname endnote\x\endcsname
+            \item[\textsuperscript{[\x]}] \hyperlink{endnote:\x}{}\csname endnote\x\endcsname
+        \fi
+    }
+    \end{enumerate}
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ol&gt;
+&lt;li&gt;在正文中使用时，指定尾注编号：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;这是一个需要尾注的句子\myendnote{1}{这是第一个尾注内容}。
+这是另一个需要尾注的句子\myendnote{2}{这是第二个尾注内容}。
+这是第三个需要尾注的句子\myendnote{3}{这是第三个尾注内容}。
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ol&gt;
+&lt;li&gt;在文档末尾打印尾注的方式不变：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;\clearpage  % 或 \newpage
+\section*{尾注}
+\printmyendnotes
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这种修改后的方法有以下特点：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;您可以为每个尾注指定特定的编号。&lt;/li&gt;
+&lt;li&gt;在正文中，尾注编号会以上标的中括号形式显示，例如 [¹]、[²]、[³] 等。&lt;/li&gt;
+&lt;li&gt;不会在页面底部显示尾注内容。&lt;/li&gt;
+&lt;li&gt;在文档末尾的尾注部分，每个尾注项会按指定的编号排列。&lt;/li&gt;
+&lt;li&gt;保留了超链接功能（如果使用了 hyperref 包）。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;注意事项：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;这个方法允许您使用 1-9 的编号。如果需要更多编号，可以在 &lt;code&gt;\printmyendnotes&lt;/code&gt; 命令中扩展范围。&lt;/li&gt;
+&lt;li&gt;确保不要重复使用相同的编号，否则后面的内容会覆盖前面的。&lt;/li&gt;
+&lt;li&gt;您不必按顺序使用编号，可以根据需要跳过某些数字。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;如果您想进一步自定义尾注的样式或格式，可以在 &lt;code&gt;\myendnote&lt;/code&gt; 和 &lt;code&gt;\printmyendnotes&lt;/code&gt; 命令中进行调整。&lt;/p&gt;
+&lt;h3&gt;edition3&lt;/h3&gt;
+&lt;p&gt;当然可以。我们可以修改自定义命令，使尾注编号在文中以中括号形式显示。以下是修改后的方法：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;在导言区定义修改后的自定义命令：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;\usepackage{hyperref}  % 如果需要超链接功能
+
+\newcounter{endnotecounter}
+\renewcommand{\theendnotecounter}{\arabic{endnotecounter}}
+
+\newcommand{\myendnote}[1]{%
+    \refstepcounter{endnotecounter}%
+    \textsuperscript{[\theendnotecounter]}%
+    \hypertarget{endnote:\theendnotecounter}{}%
+}
+
+\newcommand{\printmyendnotes}{%
+    \setcounter{endnotecounter}{0}%
+    \begin{enumerate}
+    \foreach \x in {1,...,\value{endnotecounter}} {%
+        \item[\textsuperscript{[\x]}] \hyperlink{endnote:\x}{}
+    }
+    \end{enumerate}
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ol&gt;
+&lt;li&gt;在正文中使用方式不变：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;这是一个需要尾注的句子\myendnote{这是尾注内容}。
+这是另一个需要尾注的句子\myendnote{这是另一个尾注内容}。
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ol&gt;
+&lt;li&gt;在文档末尾打印尾注的方式也不变：&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;\clearpage  % 或 \newpage
+\section*{尾注}
+\printmyendnotes
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这种修改后的方法有以下特点：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;在正文中，尾注编号会以上标的中括号形式显示，例如 [¹]、[²] 等。&lt;/li&gt;
+&lt;li&gt;不会在页面底部显示尾注内容。&lt;/li&gt;
+&lt;li&gt;在文档末尾的尾注部分，每个尾注项也会以中括号形式编号。&lt;/li&gt;
+&lt;li&gt;保留了超链接功能（如果使用了 hyperref 包）。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;如果您想进一步调整尾注的样式，例如改变中括号的大小或颜色，可以在 &lt;code&gt;\myendnote&lt;/code&gt; 命令中进行更多自定义。例如：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;\newcommand{\myendnote}[1]{%
+    \refstepcounter{endnotecounter}%
+    \textsuperscript{\small[\theendnotecounter]}%
+    \hypertarget{endnote:\theendnotecounter}{}%
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这会使中括号稍微小一些。您可以根据需要进行更多调整。&lt;/p&gt;
+</content:encoded></item><item><title>encoding</title><link>https://zhoucourier.github.io/posts/encoding/</link><guid isPermaLink="true">https://zhoucourier.github.io/posts/encoding/</guid><pubDate>Thu, 26 Sep 2024 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;hexo clean&lt;/p&gt;
+&lt;p&gt;hexo g -d&lt;/p&gt;
+&lt;p&gt;hexo s&lt;/p&gt;
+</content:encoded></item><item><title>Hello World</title><link>https://zhoucourier.github.io/posts/hello-world/</link><guid isPermaLink="true">https://zhoucourier.github.io/posts/hello-world/</guid><pubDate>Thu, 26 Sep 2024 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;Welcome to &lt;a href=&quot;https://hexo.io/&quot;&gt;Hexo&lt;/a&gt;! This is your very first post. Check &lt;a href=&quot;https://hexo.io/docs/&quot;&gt;documentation&lt;/a&gt; for more info. If you get any problems when using Hexo, you can find the answer in &lt;a href=&quot;https://hexo.io/docs/troubleshooting.html&quot;&gt;troubleshooting&lt;/a&gt; or you can ask me on &lt;a href=&quot;https://github.com/hexojs/hexo/issues&quot;&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;h2&gt;Quick Start&lt;/h2&gt;
+&lt;h3&gt;Create a new post&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;$ hexo new &quot;My New Post&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More info: &lt;a href=&quot;https://hexo.io/docs/writing.html&quot;&gt;Writing&lt;/a&gt;&lt;/p&gt;
+&lt;h3&gt;Run server&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;$ hexo server
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More info: &lt;a href=&quot;https://hexo.io/docs/server.html&quot;&gt;Server&lt;/a&gt;&lt;/p&gt;
+&lt;h3&gt;Generate static files&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;$ hexo generate
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More info: &lt;a href=&quot;https://hexo.io/docs/generating.html&quot;&gt;Generating&lt;/a&gt;&lt;/p&gt;
+&lt;h3&gt;Deploy to remote sites&lt;/h3&gt;
+&lt;pre&gt;&lt;code&gt;$ hexo deploy
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More info: &lt;a href=&quot;https://hexo.io/docs/one-command-deployment.html&quot;&gt;Deployment&lt;/a&gt;&lt;/p&gt;
+</content:encoded></item><item><title>Mac 安装Node.js 20 后`node -v` 和 `npm -v`找不到的解决方案</title><link>https://zhoucourier.github.io/posts/nodejs-installation/</link><guid isPermaLink="true">https://zhoucourier.github.io/posts/nodejs-installation/</guid><pubDate>Thu, 26 Sep 2024 00:00:00 GMT</pubDate><content:encoded>&lt;h1&gt;Mac 安装Node.js 20 后&lt;code&gt;node -v&lt;/code&gt; 和 &lt;code&gt;npm -v&lt;/code&gt;找不到的解决方案&lt;/h1&gt;
+&lt;p&gt;根据你提供的信息，我们可以看到 Node.js 20 确实已经成功安装在你的系统上。问题在于它是以 &quot;keg-only&quot; 的方式安装的，这意味着它没有被自动链接到你的系统路径中。让我们按照 Homebrew 的建议来解决这个问题：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;首先，让我们将 Node.js 20 添加到你的 PATH 中。在终端中运行以下命令：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;echo &apos;export PATH=&quot;/opt/homebrew/opt/node@20/bin:$PATH&quot;&apos; &amp;gt;&amp;gt; ~/.zshrc
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这会将必要的路径添加到你的 zsh 配置文件中。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;然后，重新加载你的 zsh 配置文件：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;source ~/.zshrc
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;现在，尝试再次运行 &lt;code&gt;node -v&lt;/code&gt; 和 &lt;code&gt;npm -v&lt;/code&gt;。它们应该能正常工作了。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;如果你在未来需要编译依赖 Node.js 的软件，你可能还需要设置以下环境变量。你可以将这些也添加到你的 &lt;code&gt;~/.zshrc&lt;/code&gt; 文件中：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;echo &apos;export LDFLAGS=&quot;-L/opt/homebrew/opt/node@20/lib&quot;&apos; &amp;gt;&amp;gt; ~/.zshrc
+echo &apos;export CPPFLAGS=&quot;-I/opt/homebrew/opt/node@20/include&quot;&apos; &amp;gt;&amp;gt; ~/.zshrc
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;然后再次运行 &lt;code&gt;source ~/.zshrc&lt;/code&gt; 来使这些更改生效。&lt;/p&gt;
+&lt;p&gt;如果在执行这些步骤后仍然遇到问题，你可以尝试强制链接 Node.js：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;brew link --force node@20
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;这应该能解决你的问题。如果还有任何疑问或者这些步骤不起作用，请告诉我，我会很乐意继续帮助你。&lt;/p&gt;
+&lt;p&gt;$$
+E=mc^2
+$$&lt;/p&gt;
+&lt;p&gt;{% mermaid %}
+gantt
+dateFormat  YYYY-MM-DD
+title Adding GANTT diagram to mermaid&lt;/p&gt;
+&lt;p&gt;section A section
+Completed task            :done,    des1, 2014-01-06,2014-01-08
+Active task               :active,  des2, 2014-01-09, 3d
+Future task               :         des3, after des2, 5d
+Future task2               :         des4, after des3, 5d
+{% endmermaid %}&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;classDiagram
+Class01 &amp;lt;|-- AveryLongClass : Cool
+Class03 *-- Class04
+Class05 o-- Class06
+Class07 .. Class08
+Class09 --&amp;gt; C2 : Where am i?
+Class09 --* C3
+Class09 --|&amp;gt; Class07
+Class07 : equals()
+Class07 : Object[] elementData
+Class01 : size()
+Class01 : int chimp
+Class01 : int gorilla
+Class08 &amp;lt;--&amp;gt; C2: Cool label&lt;/code&gt;&lt;/pre&gt;
+</content:encoded></item></channel></rss>
