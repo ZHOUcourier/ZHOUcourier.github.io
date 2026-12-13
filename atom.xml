@@ -1543,7 +1543,7 @@ Just choose `xelatex', no `pdflatex' or `latex' and so on.}
 </li>
 <li>
 <p>在VSCode的扩展商店中安装LaTeX Workshop插件</p>
-<p>{% asset_img workshop.png 安装LaTeX Workshop插件 %}</p>
+<p><img src="/assets/images/posts/latex/workshop.webp" alt="安装LaTeX Workshop插件" /></p>
 <p>$\LaTeX$的PATH应该是会自动配置的，Win和Mac上都一样，不需要额外的操作。</p>
 </li>
 <li>
@@ -1553,13 +1553,13 @@ Just choose `xelatex', no `pdflatex' or `latex' and so on.}
 <p>创建$\LaTeX$工作区
 首先，我们先创建一个空文件夹。名称可以自己命名，要求最好不含中文、空格，分词可以使用下划线<code>_</code>来分词。（好习惯）</p>
 <p>在VSCode中打开创建的文件夹，接着选择文件-&gt;将工作区另存为。</p>
-<p>{% asset_img image.png "将工作区另存为" %}</p>
+<p><img src="/assets/images/posts/latex/image.webp" alt="将工作区另存为" /></p>
 <p>我们把工作区保存在该文件夹目录下即可。</p>
 </li>
 <li>
 <p>配置工作区
 创建完工作区，我们就需要配置工作区，记住既然我们创建了工作区，那么所有的操作都在工作区内进行就可以了，切记不要去别的地方操作，那是没用的。</p>
-<p>{% asset_img image-1.png "配置工作区" %}
+<p><img src="/assets/images/posts/latex/image-1.webp" alt="配置工作区" />
 将下述代码直接贴入<code>.code-workspace</code>文件中，下面我们再来谈谈这些代码的具体作用。</p>
 </li>
 </ul>
@@ -1709,11 +1709,11 @@ Just choose `xelatex', no `pdflatex' or `latex' and so on.}
 <ul>
 <li>
 <p>单击<code>SyncTeX from cursor</code>即可正向搜索。
-{% asset_img cursor.png "正向搜索" %}</p>
+<img src="/assets/images/posts/latex/cursor.webp" alt="正向搜索" /></p>
 </li>
 <li>
 <p>反向同步的内部查看器：ctrl/cmd +点击(默认)或双击
-{% asset_img back.png "反向同步" %}</p>
+<img src="/assets/images/posts/latex/back.webp" alt="反向同步" /></p>
 </li>
 </ul>
 <p><strong>总之，一般情况下，纯英文tex使用配方：<code>pdflatex🔃</code>；中文tex使用配方：<code>xe-&gt;bib-&gt;xe-&gt;xe🔃</code>。</strong></p>

@@ -1508,7 +1508,7 @@ Just choose `xelatex&apos;, no `pdflatex&apos; or `latex&apos; and so on.}
 &lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;在VSCode的扩展商店中安装LaTeX Workshop插件&lt;/p&gt;
-&lt;p&gt;{% asset_img workshop.png 安装LaTeX Workshop插件 %}&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/assets/images/posts/latex/workshop.webp&quot; alt=&quot;安装LaTeX Workshop插件&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;$\LaTeX$的PATH应该是会自动配置的，Win和Mac上都一样，不需要额外的操作。&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
@@ -1518,13 +1518,13 @@ Just choose `xelatex&apos;, no `pdflatex&apos; or `latex&apos; and so on.}
 &lt;p&gt;创建$\LaTeX$工作区
 首先，我们先创建一个空文件夹。名称可以自己命名，要求最好不含中文、空格，分词可以使用下划线&lt;code&gt;_&lt;/code&gt;来分词。（好习惯）&lt;/p&gt;
 &lt;p&gt;在VSCode中打开创建的文件夹，接着选择文件-&amp;gt;将工作区另存为。&lt;/p&gt;
-&lt;p&gt;{% asset_img image.png &quot;将工作区另存为&quot; %}&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/assets/images/posts/latex/image.webp&quot; alt=&quot;将工作区另存为&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;我们把工作区保存在该文件夹目录下即可。&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;配置工作区
 创建完工作区，我们就需要配置工作区，记住既然我们创建了工作区，那么所有的操作都在工作区内进行就可以了，切记不要去别的地方操作，那是没用的。&lt;/p&gt;
-&lt;p&gt;{% asset_img image-1.png &quot;配置工作区&quot; %}
+&lt;p&gt;&lt;img src=&quot;/assets/images/posts/latex/image-1.webp&quot; alt=&quot;配置工作区&quot; /&gt;
 将下述代码直接贴入&lt;code&gt;.code-workspace&lt;/code&gt;文件中，下面我们再来谈谈这些代码的具体作用。&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ul&gt;
@@ -1674,11 +1674,11 @@ Just choose `xelatex&apos;, no `pdflatex&apos; or `latex&apos; and so on.}
 &lt;ul&gt;
 &lt;li&gt;
 &lt;p&gt;单击&lt;code&gt;SyncTeX from cursor&lt;/code&gt;即可正向搜索。
-{% asset_img cursor.png &quot;正向搜索&quot; %}&lt;/p&gt;
+&lt;img src=&quot;/assets/images/posts/latex/cursor.webp&quot; alt=&quot;正向搜索&quot; /&gt;&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;反向同步的内部查看器：ctrl/cmd +点击(默认)或双击
-{% asset_img back.png &quot;反向同步&quot; %}&lt;/p&gt;
+&lt;img src=&quot;/assets/images/posts/latex/back.webp&quot; alt=&quot;反向同步&quot; /&gt;&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;总之，一般情况下，纯英文tex使用配方：&lt;code&gt;pdflatex🔃&lt;/code&gt;；中文tex使用配方：&lt;code&gt;xe-&amp;gt;bib-&amp;gt;xe-&amp;gt;xe🔃&lt;/code&gt;。&lt;/strong&gt;&lt;/p&gt;
