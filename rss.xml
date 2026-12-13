@@ -12,7 +12,7 @@
 &lt;li&gt;安装完成后验证：&lt;pre&gt;&lt;code&gt;conda --version
 jupyter --version
 &lt;/code&gt;&lt;/pre&gt;
-&lt;img src=&quot;https://docs.anaconda.com/_images/win-install-options.png&quot; alt=&quot;Anaconda安装界面截图&quot; /&gt;&lt;/li&gt;
+&lt;/li&gt;
 &lt;/ol&gt;
 &lt;/li&gt;
 &lt;li&gt;
@@ -29,8 +29,7 @@ source ~/.bashrc
 &lt;h4&gt;1.1.2 Anaconda Navigator 图形化启动&lt;/h4&gt;
 &lt;ul&gt;
 &lt;li&gt;打开应用列表中的 &lt;strong&gt;Anaconda Navigator&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;点击 &lt;strong&gt;Jupyter Notebook/Lab&lt;/strong&gt; 的 &quot;Launch&quot; 按钮&lt;br /&gt;
-&lt;img src=&quot;https://docs.anaconda.com/_images/nav-launch-jupyterlab.png&quot; alt=&quot;Navigator界面&quot; /&gt;&lt;/li&gt;
+&lt;li&gt;点击 &lt;strong&gt;Jupyter Notebook/Lab&lt;/strong&gt; 的 &quot;Launch&quot; 按钮&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;1.2 独立安装 Jupyter（非Anaconda用户）&lt;/h3&gt;
 &lt;pre&gt;&lt;code&gt;# 创建专用环境（避免污染base环境）
@@ -91,7 +90,6 @@ python -m ipykernel install --user --name data_science --display-name &quot;Pyth
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
-&lt;p&gt;&lt;img src=&quot;https://miro.medium.com/max/1400/1*Hh8WTW3aKv9t3_3vG5J9XQ.png&quot; alt=&quot;内核选择界面&quot; /&gt;&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;三、Jupyter 高级使用技巧&lt;/h2&gt;
 &lt;h3&gt;3.1 单元格多输出展示&lt;/h3&gt;
@@ -129,6 +127,7 @@ files = !ls *.ipynb  # 捕获命令输出到变量
 &lt;/code&gt;&lt;/pre&gt;
 &lt;hr /&gt;
 &lt;h2&gt;四、Jupyter Lab 深度扩展&lt;/h2&gt;
+&lt;p&gt;&lt;img src=&quot;/assets/images/posts/jupyterlab-interface.png&quot; alt=&quot;JupyterLab 界面总览&quot; /&gt;&lt;/p&gt;
 &lt;h3&gt;4.1 必装扩展推荐&lt;/h3&gt;
 &lt;table&gt;
 &lt;thead&gt;
@@ -162,6 +161,7 @@ files = !ls *.ipynb  # 捕获命令输出到变量
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;h3&gt;4.2 扩展管理全流程&lt;/h3&gt;
+&lt;p&gt;&lt;img src=&quot;/assets/images/posts/jupyterlab-extensions.png&quot; alt=&quot;扩展管理器界面&quot; /&gt;&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;
 &lt;p&gt;安装Node.js（扩展运行依赖）：&lt;/p&gt;
@@ -172,8 +172,7 @@ files = !ls *.ipynb  # 捕获命令输出到变量
 &lt;p&gt;通过界面管理：&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;打开左侧扩展面板（拼图图标）&lt;/li&gt;
-&lt;li&gt;搜索 → 安装 → 启用&lt;br /&gt;
-&lt;img src=&quot;https://jupyterlab.readthedocs.io/en/stable/_images/extensions.png&quot; alt=&quot;扩展管理界面&quot; /&gt;&lt;/li&gt;
+&lt;li&gt;搜索 → 安装 → 启用&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/li&gt;
 &lt;li&gt;
@@ -260,7 +259,6 @@ def fast_math(x):
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
-&lt;p&gt;&lt;img src=&quot;https://jupyterlab.readthedocs.io/en/stable/_images/interface.png&quot; alt=&quot;Jupyter Lab界面标注图&quot; /&gt;&lt;/p&gt;
 &lt;hr /&gt;
 &lt;p&gt;通过本指南，您将能够：&lt;/p&gt;
 &lt;ul&gt;
@@ -506,7 +504,7 @@ scikit-learn==1.2.2
 &lt;p&gt;（由于技术原因，联网搜索暂不可用）&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;写给零基础新手的开篇指南&lt;/h2&gt;
-&lt;p&gt;![虚拟环境工作原理示意图]独立房间，拥有专属的Python解释器和软件包仓库）&lt;/p&gt;
+&lt;p&gt;虚拟环境就像给每个项目一个独立房间，拥有专属的 Python 解释器和软件包仓库。&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;先看一个生活案例&lt;/strong&gt;：你家的工具箱如果所有工具都混在一起，找螺丝刀时需要翻遍整个箱子。Python开发中的&lt;strong&gt;虚拟环境&lt;/strong&gt;，就是给每个项目单独配置的工具抽屉，需要什么工具随时取用，互不干扰。&lt;/p&gt;
 &lt;hr /&gt;
 &lt;h2&gt;一、虚拟环境核心原理（深度解析）&lt;/h2&gt;
@@ -588,7 +586,6 @@ scikit-learn==1.2.2
 &lt;li&gt;右键安装程序选择&quot;以管理员身份运行&quot;&lt;/li&gt;
 &lt;/ol&gt;
 &lt;h4&gt;2.2.2 安装过程关键步骤&lt;/h4&gt;
-&lt;p&gt;&lt;img src=&quot;https://docs.conda.io/en/latest/_images/win-install-options.png&quot; alt=&quot;conda安装界面&quot; /&gt;&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;安装类型选择：
 &lt;ul&gt;
@@ -712,7 +709,6 @@ conda install python=3.10
 &lt;hr /&gt;
 &lt;h2&gt;四、可视化工具推荐&lt;/h2&gt;
 &lt;h3&gt;4.1 Anaconda Navigator&lt;/h3&gt;
-&lt;p&gt;&lt;img src=&quot;https://docs.anaconda.com/_images/nav-logo.png&quot; alt=&quot;Navigator界面&quot; /&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;图形化环境管理&lt;/li&gt;
 &lt;li&gt;一键安装常见IDE&lt;/li&gt;

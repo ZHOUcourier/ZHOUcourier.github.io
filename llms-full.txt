@@ -26,8 +26,7 @@
      conda --version
      jupyter --version
      ```
-     ![Anaconda安装界面截图](https://docs.anaconda.com/_images/win-install-options.png)
-  
+       
 - **macOS/Linux**：
   
 ```bash
@@ -42,8 +41,7 @@
 #### 1.1.2 Anaconda Navigator 图形化启动
 - 打开应用列表中的 **Anaconda Navigator**  
 - 点击 **Jupyter Notebook/Lab** 的 "Launch" 按钮  
-  ![Navigator界面](https://docs.anaconda.com/_images/nav-launch-jupyterlab.png)
-
+  
 ### 1.2 独立安装 Jupyter（非Anaconda用户）
 ```bash
 # 创建专用环境（避免污染base环境）
@@ -97,8 +95,6 @@ python -m ipykernel install --user --name data_science --display-name "Python 3.
 | 删除指定内核   | `jupyter kernelspec remove kernel_name`                      |
 | 更新内核显示名 | 修改 `/usr/local/share/jupyter/kernels/kernel_name/kernel.json` |
 
-![内核选择界面](https://miro.medium.com/max/1400/1*Hh8WTW3aKv9t3_3vG5J9XQ.png)
-
 ---
 
 ## 三、Jupyter 高级使用技巧
@@ -148,6 +144,8 @@ files = !ls *.ipynb  # 捕获命令输出到变量
 
 ## 四、Jupyter Lab 深度扩展
 
+![JupyterLab 界面总览](/assets/images/posts/jupyterlab-interface.png)
+
 ### 4.1 必装扩展推荐
 | 扩展名称          | 功能         | 安装命令                                         |
 | ----------------- | ------------ | ------------------------------------------------ |
@@ -157,6 +155,8 @@ files = !ls *.ipynb  # 捕获命令输出到变量
 | jupyterlab-toc    | 目录生成器   | `conda install -c conda-forge jupyterlab-toc`    |
 
 ### 4.2 扩展管理全流程
+
+![扩展管理器界面](/assets/images/posts/jupyterlab-extensions.png)
 1. 安装Node.js（扩展运行依赖）：
 ```bash
    conda install -c conda-forge nodejs
@@ -164,8 +164,7 @@ files = !ls *.ipynb  # 捕获命令输出到变量
 2. 通过界面管理：
    - 打开左侧扩展面板（拼图图标）
    - 搜索 → 安装 → 启用  
-   ![扩展管理界面](https://jupyterlab.readthedocs.io/en/stable/_images/extensions.png)
-
+   
 3. 命令行维护：
    ```bash
    jupyter labextension list          # 查看已安装扩展
@@ -233,8 +232,6 @@ def fast_math(x):
 | 搜索命令       | Ctrl/Cmd + Shift + C    |
 | 查看函数文档   | Shift + Tab             |
 | 分屏显示       | : 拖动标签页到编辑区域  |
-
-![Jupyter Lab界面标注图](https://jupyterlab.readthedocs.io/en/stable/_images/interface.png)
 
 ---
 
@@ -505,7 +502,7 @@ scikit-learn==1.2.2
 ---
 
 ## 写给零基础新手的开篇指南
-![虚拟环境工作原理示意图]独立房间，拥有专属的Python解释器和软件包仓库）
+虚拟环境就像给每个项目一个独立房间，拥有专属的 Python 解释器和软件包仓库。
 
 **先看一个生活案例**：你家的工具箱如果所有工具都混在一起，找螺丝刀时需要翻遍整个箱子。Python开发中的**虚拟环境**，就是给每个项目单独配置的工具抽屉，需要什么工具随时取用，互不干扰。
 
@@ -562,7 +559,6 @@ myenv/                  # 环境根目录
 3. 右键安装程序选择"以管理员身份运行"
 
 #### 2.2.2 安装过程关键步骤
-![conda安装界面](https://docs.conda.io/en/latest/_images/win-install-options.png)
 1. 安装类型选择：
    - **Just Me**（单用户）或**All Users**（需管理员权限）
 2. 安装路径：
@@ -690,7 +686,6 @@ conda install python=3.10
 ## 四、可视化工具推荐
 
 ### 4.1 Anaconda Navigator
-![Navigator界面](https://docs.anaconda.com/_images/nav-logo.png)
 - 图形化环境管理
 - 一键安装常见IDE
 - 包搜索可视化
